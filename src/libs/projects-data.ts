@@ -24,6 +24,41 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
+    id: 7,
+    title: "IPPON — Anime Duel",
+    role: "Conception et pilotage technique du projet full-stack",
+    description:
+      "Quiz d’anime compétitif avec duels en temps réel, réponses libres et mode solo classé.",
+    fullDescription:
+      "IPPON est un jeu de quiz d’anime en ligne. Deux joueurs peuvent se défier dans un salon privé en sept manches, sans QCM : chaque réponse est saisie librement et évaluée selon un barème. Un mode solo classé, Number 1, permet de progresser dans le catalogue et de défendre son rang au fil des saisons. L’application est hébergée sur Cloudflare, avec un backend serverless, une base D1 et des Durable Objects pour coordonner l’état des duels en temps réel.",
+    image: "/assets/images/ippon.jpg",
+    tech: [
+      "React",
+      "TypeScript",
+      "Cloudflare Workers",
+      "Cloudflare Durable Objects",
+      "Cloudflare D1",
+      "WebSocket",
+      "OAuth 2.0 (Google)",
+      "Vite",
+    ],
+    features: [
+      "Duels privés à deux joueurs avec invitation par lien",
+      "Sept manches avec réponses libres et verdict justifié",
+      "Synchronisation en temps réel des parties et des scores",
+      "Mode solo classé Number 1 avec classement saisonnier",
+      "Connexion sécurisée avec Google et espace joueur",
+      "Catalogue thématique avec gestion des questions et des seuils anti-spoiler",
+    ],
+    challenges:
+      "Synchroniser les états de partie et les réponses des joueurs sans dépendre d’un serveur traditionnel, garantir la cohérence des scores et gérer les reconnexions. Concevoir un barème qui accepte les variantes légitimes de réponses libres tout en refusant les confusions, structurer un catalogue évolutif et tester les migrations, la persistance et les scénarios multijoueur avant le déploiement.",
+    screenshots: [
+      "/assets/images/ippon.jpg",
+      "/assets/images/ippon-modes.jpg",
+    ],
+    liveUrl: "https://anime-duel-production.oscarmoyede.workers.dev/",
+  },
+  {
     id: 6,
     title: "Level Up",
     role: "Conception et développement full-stack",
