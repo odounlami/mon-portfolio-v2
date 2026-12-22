@@ -25,7 +25,7 @@ export interface Project {
 export const PROJECTS: Project[] = [
   {
     id: 7,
-    title: "IPPON — Anime Duel",
+    title: "IPPON (Anime Duel)",
     role: "Conception et pilotage technique du projet full-stack",
     description:
       "Quiz d’anime compétitif avec duels en temps réel, réponses libres et mode solo classé.",
