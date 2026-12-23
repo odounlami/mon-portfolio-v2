@@ -195,7 +195,7 @@ function ProjectSection({
   children: ReactNode;
 }) {
   return (
-    <section className="space-y-4">
+    <section data-reveal className="space-y-4">
       <h2 className="text-2xl md:text-3xl font-bold text-white">{title}</h2>
       <div>{children}</div>
     </section>

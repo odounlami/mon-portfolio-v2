@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Header from '../../components/layout/Header'
+import RevealEffects from '../../components/motion/RevealEffects'
 import '@fontsource-variable/inter'
 import './globals.css'
 
@@ -77,6 +78,7 @@ export default function RootLayout({
         <main id="main-content" className="min-h-screen">
           {children}
         </main>
+        <RevealEffects />
 
         <footer className="bg-gray-800 text-gray-300 p-4 sm:p-6 text-center">
           <div className="text-sm sm:text-base">© {new Date().getFullYear()} Odounlami Oscar - Tous droits réservés</div>

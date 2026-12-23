@@ -137,7 +137,7 @@ export default function Contact() {
       </div>
 
       <div className="relative max-w-[84rem] mx-auto">
-        <header className="text-center mb-16">
+        <header data-reveal className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-white mb-4">
             Travaillons{" "}
             <span className="bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent">
@@ -150,7 +150,7 @@ export default function Contact() {
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form data-reveal onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-slate-300 mb-2">
                 Votre nom
@@ -244,7 +244,7 @@ export default function Contact() {
             </div>
           </form>
 
-          <div className="space-y-8">
+          <div data-reveal className="space-y-8">
             <div className="bg-slate-800/30 backdrop-blur-sm border border-slate-700/50 rounded-xl p-5 sm:p-8">
               <h3 className="text-2xl font-bold text-white mb-6">Restons connectés</h3>
               <p className="text-slate-300 leading-relaxed mb-6">

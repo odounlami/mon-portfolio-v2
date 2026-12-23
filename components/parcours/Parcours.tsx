@@ -41,7 +41,7 @@ const parcours = [
     type: "experience" as const,
     titre: "Designer UI-UX freelance",
     lieu: "Mission confidentielle · Royaume-Uni",
-    periode: "depuis 2026",
+    periode: "depuis janvier 2026",
     points: [
       "Recherche et cadrage produit pour une plateforme innovante",
       "Propositions de solutions UX à partir de problématiques utilisateurs",
@@ -76,7 +76,7 @@ export default function Parcours() {
       <div className="max-w-[78rem] mx-auto">
 
         {/* Header — même style que Projets */}
-        <div className="text-center mb-10 sm:mb-14 md:mb-16 px-1">
+        <div data-reveal className="text-center mb-10 sm:mb-14 md:mb-16 px-1">
           <h2
             id="parcours-heading"
             className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white mb-3 sm:mb-4"
@@ -124,7 +124,7 @@ export default function Parcours() {
               return (
                 <div
                   key={i}
-                  className="relative" data-testid="timeline-item"
+                  className="relative" data-testid="timeline-item" data-reveal
                 >
                   {/* ── MOBILE : colonne simple avec ligne à gauche ── */}
                   <div className="flex md:hidden items-start gap-4 pl-10">
