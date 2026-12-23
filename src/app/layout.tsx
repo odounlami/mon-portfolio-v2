@@ -1,5 +1,7 @@
+import Link from 'next/link'
 import type { Metadata } from 'next'
 import Header from '../../components/layout/Header'
+import '@fontsource-variable/inter'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -12,37 +14,37 @@ export const metadata: Metadata = {
 
   // Référencement & Titres
   title: {
-    default: 'Odounlami Oscar | Développeur Web Next.js & React',
-    template: '%s | Odounlami Oscar',
+    default: 'Oscar Odounlami | Développeur full-stack & UX/UI',
+    template: '%s | Oscar Odounlami',
   },
   description:
-    'Portfolio de Odounlami Oscar, développeur web freelance basé à Cotonou, spécialisé en Next.js, React, Angular et Tailwind CSS. Interfaces modernes, performantes et sur-mesure.',
+    'Portfolio de Oscar Odounlami, développeur full-stack chez KPS Groupe, basé à Cotonou, spécialisé en Next.js, React, Angular et Tailwind CSS. Interfaces modernes, performantes et sur-mesure.',
   keywords: [
     'développeur web Cotonou',
     'développeur Next.js Bénin',
     'développeur React freelance',
     'développeur Angular',
-    'Odounlami Oscar',
+    'Oscar Odounlami',
   ],
-  authors: [{ name: 'Odounlami Oscar' }],
-  creator: 'Odounlami Oscar',
+  authors: [{ name: 'Oscar Odounlami' }],
+  creator: 'Oscar Odounlami',
 
   // Partage Réseaux Sociaux (OpenGraph / Facebook / LinkedIn / WhatsApp)
   openGraph: {
     type: 'website',
     locale: 'fr_FR',
     url: 'https://moyedeoscar.netlify.app',
-    title: 'Odounlami Oscar | Développeur Web Next.js & React',
+    title: 'Oscar Odounlami | Développeur full-stack & UX/UI',
     description:
-      'Portfolio de Odounlami Oscar, développeur web freelance spécialisé en Next.js, React et Angular.',
-    siteName: 'Odounlami Oscar',
+      'Portfolio de Oscar Odounlami, développeur full-stack spécialisé en Next.js, React et Angular.',
+    siteName: 'Oscar Odounlami',
   },
 
   // Carte Twitter
   twitter: {
     card: 'summary_large_image',
-    title: 'Odounlami Oscar | Développeur Web Next.js & React',
-    description: 'Portfolio de Odounlami Oscar, développeur web freelance.',
+    title: 'Oscar Odounlami | Développeur full-stack & UX/UI',
+    description: 'Portfolio de Oscar Odounlami, développeur full-stack et designer UX/UI.',
   },
 
   // Directives Indexation Moteurs de recherche
@@ -70,16 +72,15 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <body className="font-inter">
+        <a className="skip-link" href="#main-content">Aller au contenu</a>
         <Header />
 
-        <main className="min-h-screen">
+        <main id="main-content" className="min-h-screen">
           {children}
         </main>
 
-        <footer className="bg-gray-800 text-gray-300 p-4 sm:p-6 text-center">
-          <div className="text-sm sm:text-base">
-            © {new Date().getFullYear()} Odounlami Oscar - Tous droits réservés
-          </div>
+        <footer className="site-footer">
+          <div className="site-container footer-inner"><span>© {new Date().getFullYear()} Oscar Odounlami</span><Link href="/#intro">Retour en haut</Link></div>
         </footer>
       </body>
     </html>

@@ -152,7 +152,7 @@ export const PROJECTS: Project[] = [
     fullDescription:
       "Une interface moderne mettant en valeur les projets du studio, avec galerie dynamique, informations détaillées sur les réalisations et responsive design adapté à tous les écrans.",
     image:
-      "/assets/images/studio.png",
+      "/assets/images/Studio.png",
     tech: ["Next.js", "Tailwind CSS", "TypeScript", "Responsive Design"],
     features: [
       "Galerie interactive des projets d'aménagement",
@@ -162,7 +162,7 @@ export const PROJECTS: Project[] = [
     ],
     challenges:
       "Organiser une présentation visuelle des projets de manière élégante tout en maintenant un temps de chargement optimal et une compatibilité mobile complète.",   
-    screenshots: ["/assets/images/studio.png", "/assets/images/studio2.png"],
+    screenshots: ["/assets/images/Studio.png", "/assets/images/Studio2.png"],
     liveUrl: "https://archroot.netlify.app/",
     githubUrl: "https://github.com/odounlami/architecture-studio",
   },
@@ -175,7 +175,7 @@ export const PROJECTS: Project[] = [
       "Site vitrine pour un restaurant avec menu interactif et informations pratiques.",
     fullDescription:
       "Un site responsive présentant le restaurant, son menu, ses horaires et son emplacement, avec une interface attractive et facile à naviguer pour les clients potentiels.",
-    image: "/assets/images/restaurant.png",
+    image: "/assets/images/Restaurant.png",
     tech: ["Next.js", "Tailwind CSS", "TypeScript", "Responsive Design"],
     features: [
       "Affichage dynamique du menu avec sections et images",
