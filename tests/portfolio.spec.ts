@@ -5,6 +5,7 @@ for (const width of [320, 375, 768, 1024, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await expect(page.locator("h1")).toContainText("Odounlami.");
+    await expect(page.getByRole("heading", { name: "Master 1", exact: true })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Télécharger mon CV" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Mes projets" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

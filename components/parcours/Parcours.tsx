@@ -34,7 +34,6 @@ export default function Parcours() {
           </div>
           <aside className="journey-education">
             <h3 className="section-subtitle">Formation</h3>
-            <article className="surface education-card"><p className="experience-period">2026 · En cours</p><h4>Master 1</h4><p>Études supérieures en informatique</p></article>
             <article className="surface education-card"><p className="experience-period">2021 à 2024</p><h4>Licence en architecture logicielle</h4><p>ESGIS · Cotonou</p></article>
             <a className="button button-secondary" href="/cv-oscar-odounlami.pdf" download>Consulter mon CV complet</a>
           </aside>
