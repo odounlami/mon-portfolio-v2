@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import type { Metadata } from 'next'
 import Header from '../../components/layout/Header'
 import '@fontsource-variable/inter'
@@ -79,8 +78,8 @@ export default function RootLayout({
           {children}
         </main>
 
-        <footer className="site-footer">
-          <div className="site-container footer-inner"><span>© {new Date().getFullYear()} Oscar Odounlami</span><Link href="/#intro">Retour en haut</Link></div>
+        <footer className="bg-gray-800 text-gray-300 p-4 sm:p-6 text-center">
+          <div className="text-sm sm:text-base">© {new Date().getFullYear()} Odounlami Oscar - Tous droits réservés</div>
         </footer>
       </body>
     </html>

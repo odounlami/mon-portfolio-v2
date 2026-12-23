@@ -1,6 +1,6 @@
 # Portfolio Oscar Odounlami
 
-Portfolio Next.js en français. Design system sombre d'origine (bleu nuit, cyan, dégradé bleu/violet, Inter), adapté aux écrans de 320 px à 2 560 px. Les animations décoratives continues et les carrousels automatiques sont supprimés.
+Portfolio Next.js en français. Design system d'origine conservé : accueil centré en dégradé bleu nuit, étoiles, parcours alterné, carrousel de compétences et grille homogène de projets, adaptés aux écrans de 320 px à 2 560 px. Les animations restent discrètes ; le carrousel est manuel.
 
 ## Développement
 
