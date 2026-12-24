@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import Link from "next/link";
-import { EMPTY_CONSTELLATION, generateConstellation } from "@/libs/hero-constellation";
+import { EMPTY_CONSTELLATION, generateConstellation, starFallDistance } from "@/libs/hero-constellation";
 
 gsap.registerPlugin(SplitText);
 
@@ -33,6 +33,7 @@ export default function IntroSection() {
       let idleTimer: ReturnType<typeof setTimeout> | undefined;
       let visible = false;
       let connected = false;
+      let lastScrollY = window.scrollY;
       const split = new SplitText(name, { type: "chars", aria: "none" });
       gsap.timeline({ defaults: { ease: "power2.out" } })
         .fromTo(split.chars, { opacity: .45, y: 13 }, {opacity:1,y:0,duration:.55,stagger:.024,clearProps:"opacity,transform"})
@@ -41,18 +42,23 @@ export default function IntroSection() {
 
       const layers = [lines, starLayer];
       gsap.set(layers, { opacity: 0 });
-      const disconnect = (immediate = false) => {
+      const disconnect = (immediate = false, falling = false) => {
         if (idleTimer) clearTimeout(idleTimer);
         if (immediate) {
           gsap.killTweensOf(layers);
           gsap.set(layers, {opacity:0});
+          gsap.set(starLayer,{y:0});
+        } else if (connected && falling) {
+          // Unlink first, then a single short gravity-like exit contained inside the hero.
+          gsap.to(lines,{opacity:0,duration:.16,overwrite:true});
+          gsap.to(starLayer,{y:starFallDistance(hero.getBoundingClientRect().width),opacity:0,duration:.55,ease:"power2.out",overwrite:true});
         } else if (connected) {
           gsap.to(layers, {opacity:0,duration:.25,overwrite:true});
         }
         connected = false;
       };
-      const schedule = (immediate = false) => {
-        disconnect(immediate);
+      const schedule = (immediate = false, falling = false) => {
+        disconnect(immediate, falling);
         if (!visible || document.hidden) return;
         idleTimer = setTimeout(() => {
           const bounds = hero.getBoundingClientRect();
@@ -66,24 +72,35 @@ export default function IntroSection() {
             bottom: Math.max(...rects.map(rect => rect.bottom)) - bounds.top + padding,
           };
           setConstellation(generateConstellation(bounds.width,bounds.height,protectedRect));
+          gsap.set(starLayer,{y:0});
           connected = true;
           gsap.to(layers, {opacity:1,duration:.8,ease:"sine.inOut",overwrite:true});
         }, 3000);
       };
       const observer = new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
+        visible = entry.intersectionRatio >= .35;
         schedule(!visible);
-      }, {threshold:.15});
+      }, {threshold:.35});
       observer.observe(hero);
-      const onActivity = () => schedule();
+      const onActivity = (event: PointerEvent) => {
+        // A touch drag should reach the scroll-away animation, not the pointer fade.
+        if (event.pointerType !== "touch") schedule();
+      };
+      const onScroll = () => {
+        const y = window.scrollY;
+        const falling = y > lastScrollY;
+        lastScrollY = y;
+        schedule(false, falling);
+      };
+      const onVisibility = () => schedule(document.hidden);
       const onResize = () => schedule(true);
       const resizeObserver = new ResizeObserver(onResize);
       resizeObserver.observe(hero);
       hero.addEventListener("pointermove", onActivity, {passive:true});
       hero.addEventListener("pointerdown", onActivity, {passive:true});
-      window.addEventListener("scroll", onActivity, {passive:true});
+      window.addEventListener("scroll", onScroll, {passive:true});
       window.addEventListener("resize", onResize, {passive:true});
-      document.addEventListener("visibilitychange", onActivity);
+      document.addEventListener("visibilitychange", onVisibility);
       return () => {
         if (idleTimer) clearTimeout(idleTimer);
         gsap.killTweensOf(layers);
@@ -91,9 +108,9 @@ export default function IntroSection() {
         resizeObserver.disconnect();
         hero.removeEventListener("pointermove", onActivity);
         hero.removeEventListener("pointerdown", onActivity);
-        window.removeEventListener("scroll", onActivity);
+        window.removeEventListener("scroll", onScroll);
         window.removeEventListener("resize", onResize);
-        document.removeEventListener("visibilitychange", onActivity);
+        document.removeEventListener("visibilitychange", onVisibility);
         split.revert();
       };
     });

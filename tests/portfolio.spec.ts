@@ -179,10 +179,11 @@ test("GSAP constellation appears after idle and magnetic buttons return to origi
 
 
 test("constellation geometry excludes text and supports isolated stars", async () => {
-  const {generateConstellation, segmentIntersectsRect, CONNECTION_DISTANCE} = await import("../src/libs/hero-constellation");
+  const {generateConstellation, segmentIntersectsRect, CONNECTION_DISTANCE, starFallDistance} = await import("../src/libs/hero-constellation");
   for (const [width,height,rect] of [
     [320,900,{left:12,top:160,right:308,bottom:730}],
     [1440,900,{left:310,top:135,right:1130,bottom:775}],
+    [2048,750,{left:650,top:100,right:1398,bottom:620}],
     [2560,1080,{left:770,top:190,right:1790,bottom:890}],
   ] as const) {
     for (let seed=1;seed<=100;seed++) {
@@ -197,10 +198,11 @@ test("constellation geometry excludes text and supports isolated stars", async (
         expect(segmentIntersectsRect(stars[a],stars[b],rect)).toBe(false);
       }
       if (width>=1440) expect(links.length).toBeGreaterThan(0);
+      if (width>=2048) expect(stars.length).toBeGreaterThanOrEqual(22);
       expect(linked.size).toBeLessThan(stars.length);
       for (const star of stars) {
         const r=star.size*Math.SQRT1_2;
-        expect(star.x+r < rect.left || star.x-r > rect.right || star.y+r < rect.top || star.y-r > rect.bottom).toBe(true);
+        expect(star.x+r < rect.left || star.x-r > rect.right || star.y+r+starFallDistance(width) < rect.top || star.y-r > rect.bottom).toBe(true);
       }
     }
   }
@@ -237,3 +239,19 @@ for (const width of [375,1920]) {
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
+
+test("large constellation falls within the hero on downward scroll and resets on return", async ({page}) => {
+  await page.setViewportSize({width:2048,height:900});
+  await page.goto("/");
+  const field=page.getByTestId("hero-stars");
+  const opacity=()=>field.evaluate(el=>Number(getComputedStyle(el).opacity));
+  const travel=()=>field.evaluate(el=>{const transform=getComputedStyle(el).transform;return transform==="none"?0:new DOMMatrix(transform).m42;});
+  await expect.poll(opacity,{timeout:7000}).toBeGreaterThan(.85);
+  expect(await field.locator(".hero-star").count()).toBeGreaterThanOrEqual(22);
+  await page.evaluate(()=>window.scrollTo({top:240,behavior:"instant"}));
+  await expect.poll(travel).toBeGreaterThan(20);
+  await expect.poll(opacity).toBeLessThan(.1);
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
+  await expect.poll(opacity,{timeout:7000}).toBeGreaterThan(.85);
+  expect(await travel()).toBeLessThan(1);
+});

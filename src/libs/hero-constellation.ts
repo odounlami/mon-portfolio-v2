@@ -6,6 +6,7 @@ export type Constellation = {
 
 export const EMPTY_CONSTELLATION: Constellation = { width: 1, height: 1, stars: [], links: [] };
 export const CONNECTION_DISTANCE = 180;
+export const starFallDistance = (width: number) => width < 768 ? 30 : 54;
 
 const distance = (a: Star, b: Star) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -30,9 +31,19 @@ export function segmentIntersectsRect(a: Star, b: Star, rect: Rect) {
 
 export function generateConstellation(width: number, height: number, protectedRect: Rect, random = Math.random): Constellation {
   const mobile = width < 768;
-  const count = mobile ? 4 + Math.floor(random() * 3) : 8 + Math.floor(random() * 6);
   const margin = mobile ? 17 : 32;
   const top = Math.max(margin, 74);
+  // Reserve the swept area above the text, so stars cannot fall onto it.
+  protectedRect = {...protectedRect, top: protectedRect.top - starFallDistance(width)};
+  const freeWidth = Math.max(0,width - 2*margin);
+  const freeHeight = Math.max(0,height - top - margin);
+  const occupiedWidth = Math.max(0,Math.min(width-margin,protectedRect.right)-Math.max(margin,protectedRect.left));
+  const occupiedHeight = Math.max(0,Math.min(height-margin,protectedRect.bottom)-Math.max(top,protectedRect.top));
+  const freeArea = Math.max(0,freeWidth*freeHeight-occupiedWidth*occupiedHeight);
+  // Density follows the available surface, with enough variation to feel organic.
+  const density = mobile ? 13000 : 27000;
+  const nominal = Math.min(mobile ? 9 : 43,freeArea/density);
+  const count = Math.max(mobile ? 4 : 12,Math.min(mobile ? 11 : 54,Math.round(nominal*(.83+random()*.37))));
   const stars: Star[] = [];
   const links: [number, number][] = [];
   const valid = (star: Star) => {
@@ -42,7 +53,7 @@ export function generateConstellation(width: number, height: number, protectedRe
       && star.y - radius >= top && star.y + radius <= height - margin
       && !(star.x + radius >= protectedRect.left && star.x - radius <= protectedRect.right
         && star.y + radius >= protectedRect.top && star.y - radius <= protectedRect.bottom)
-      && stars.every(existing => distance(existing, star) >= 34);
+      && stars.every(existing => distance(existing, star) >= (mobile ? 30 : 40));
   };
   const candidate = (near?: Star): Star => {
     const angle = random() * Math.PI * 2;
@@ -50,16 +61,18 @@ export function generateConstellation(width: number, height: number, protectedRe
     return {
       x: near ? near.x + Math.cos(angle) * spacing : margin + random() * Math.max(0, width - 2 * margin),
       y: near ? near.y + Math.sin(angle) * spacing : top + random() * Math.max(0, height - top - margin),
-      size: mobile ? 8 + random() * 5 : 10 + random() * 8,
+      size: mobile ? 8 + random() * 6 : 10 + random() * 10,
       rotation: random() * 360,
     };
   };
   for (let i = 0; i < count; i++) {
-    // One small cluster, then independently placed stars. Never force a placement.
+    // Small, irregular clusters mixed with independently placed stars.
     // Prefer a detached final star when sufficient free room exists.
+    const anchor = i === 1 ? stars[0] : i > 1 && i !== count-1 && random() < .34
+      ? stars[Math.floor(random()*stars.length)] : undefined;
     let fallback: Star | undefined;
     for (let tries = 0; tries < 250; tries++) {
-      const star = candidate(i === 1 && tries < 125 ? stars[0] : undefined);
+      const star = candidate(tries < 125 ? anchor : undefined);
       if (!valid(star)) continue;
       fallback ??= star;
       if (i === 1 && stars[0] && (distance(stars[0], star) >= CONNECTION_DISTANCE || segmentIntersectsRect(stars[0], star, protectedRect))) continue;
