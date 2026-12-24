@@ -111,7 +111,7 @@ test("pagination supports a catalogue of more than twelve projects", async () =>
   expect(limits).toEqual([6,12,18,20]);
 });
 
-for (const width of [320,375,768,1920]) {
+for (const width of [320,375,640,768,1024,1920]) {
   test(`skills navigation stays fixed at ${width}px`, async ({page}) => {
     await page.setViewportSize({width,height:900});
     await page.goto("/");
@@ -132,6 +132,11 @@ for (const width of [320,375,768,1920]) {
       await next.click();
       await expect(page.getByRole("heading",{name:category,exact:true})).toBeVisible();
       await expect.poll(positions).toEqual(initial);
+      const panel = page.locator('[data-skill-slide][aria-hidden="false"]');
+      expect(await panel.count()).toBe(1);
+      expect(await panel.evaluate(el=>getComputedStyle(el).opacity)).toBe("1");
+      expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       if (width===1920 && process.env.PORTFOLIO_SCREENSHOTS && ["Back-end","Langages"].includes(category)) {
         await expect.poll(()=>page.locator('[data-skill-slide][aria-hidden="false"]').evaluate(el=>Number(getComputedStyle(el).opacity))).toBe(1);
         await page.evaluate(()=>window.scrollTo({top:document.querySelector("#competences")!.getBoundingClientRect().top+window.scrollY-80,behavior:"instant"}));
@@ -218,7 +223,7 @@ test("skill slide never translates or moves its buttons, even on rapid navigatio
   const before=await dots();
   for(let i=0;i<3;i++) {
     await next.click();
-    expect(await page.locator('[data-skill-slide][aria-hidden="false"]').evaluate(el=>getComputedStyle(el).transform)).toBe("none");
+    expect(await page.locator('[data-skill-slide][aria-hidden="false"]').evaluate(el=>({transform:getComputedStyle(el).transform,opacity:getComputedStyle(el).opacity}))).toEqual({transform:"none",opacity:"1"});
     expect(await dots()).toEqual(before);
     expect(await next.evaluate(el=>el.matches(":focus-visible"))).toBe(false);
   }
