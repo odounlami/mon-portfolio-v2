@@ -4,21 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import Link from "next/link";
+import { EMPTY_CONSTELLATION, generateConstellation } from "@/libs/hero-constellation";
 
 gsap.registerPlugin(SplitText);
 
 const roles = ["Développeur Full-Stack", "Architecte logiciel", "Designer UX/UI"];
-// The original blue, five-point stars, placed away from the centered copy.
-const stars = [
-  [8,13,15,20], [24,12,10,-14], [43,15,13,42], [63,10,12,4],
-  [85,18,17,-16], [94,30,12,22], [6,43,10,12], [91,57,14,-20],
-  [9,77,15,35], [23,88,11,4], [42,91,10,16], [69,84,15,-12],
-  [84,89,11,25], [95,77,10,38],
-];
-
-// Nearest peripheral links: the central text remains untouched.
-const connections = [[0,1],[1,2],[0,6],[1,6],[3,4],[4,5],[5,7],[4,7],[8,9],[9,10],[8,10],[11,12],[12,13],[11,13]];
-
 export default function IntroSection() {
   const heroRef = useRef<HTMLElement>(null);
   const linesRef = useRef<SVGSVGElement>(null);
@@ -28,18 +18,20 @@ export default function IntroSection() {
   const starsRef = useRef<HTMLDivElement>(null);
   const burstRef = useRef<HTMLDivElement>(null);
   const [role, setRole] = useState(0);
+  const [constellation, setConstellation] = useState(EMPTY_CONSTELLATION);
   useEffect(() => {
     const hero = heroRef.current;
     const lines = linesRef.current;
+    const starLayer = starsRef.current;
     const name = nameRef.current;
     const copy = copyRef.current;
     const ctas = ctasRef.current;
-    if (!hero || !lines || !name || !copy || !ctas) return;
+    if (!hero || !lines || !starLayer || !name || !copy || !ctas) return;
     const mm = gsap.matchMedia();
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       let idleTimer: ReturnType<typeof setTimeout> | undefined;
-      let visible = true;
+      let visible = false;
       let connected = false;
       const split = new SplitText(name, { type: "chars", aria: "none" });
       gsap.timeline({ defaults: { ease: "power2.out" } })
@@ -47,39 +39,60 @@ export default function IntroSection() {
         .fromTo(copy, {opacity:.65,y:9}, {opacity:1,y:0,duration:.45,clearProps:"opacity,transform"}, "-=.25")
         .fromTo(ctas, {opacity:.65,y:9}, {opacity:1,y:0,duration:.45,clearProps:"opacity,transform"}, "-=.25");
 
-      gsap.set(lines, { opacity: 0 });
-      const disconnect = () => {
+      const layers = [lines, starLayer];
+      gsap.set(layers, { opacity: 0 });
+      const disconnect = (immediate = false) => {
         if (idleTimer) clearTimeout(idleTimer);
-        if (connected) {
-          connected = false;
-          gsap.to(lines, { opacity:0, duration:.35, overwrite:true });
+        if (immediate) {
+          gsap.killTweensOf(layers);
+          gsap.set(layers, {opacity:0});
+        } else if (connected) {
+          gsap.to(layers, {opacity:0,duration:.25,overwrite:true});
         }
+        connected = false;
       };
-      const schedule = () => {
-        disconnect();
-        if (visible && !document.hidden) idleTimer = setTimeout(() => {
+      const schedule = (immediate = false) => {
+        disconnect(immediate);
+        if (!visible || document.hidden) return;
+        idleTimer = setTimeout(() => {
+          const bounds = hero.getBoundingClientRect();
+          const protectedElements = Array.from(hero.querySelectorAll<HTMLElement>("[data-star-safe]"));
+          const rects = protectedElements.map(el => el.getBoundingClientRect());
+          const padding = bounds.width < 768 ? 20 : 30;
+          const protectedRect = {
+            left: Math.min(...rects.map(rect => rect.left)) - bounds.left - padding,
+            top: Math.min(...rects.map(rect => rect.top)) - bounds.top - padding,
+            right: Math.max(...rects.map(rect => rect.right)) - bounds.left + padding,
+            bottom: Math.max(...rects.map(rect => rect.bottom)) - bounds.top + padding,
+          };
+          setConstellation(generateConstellation(bounds.width,bounds.height,protectedRect));
           connected = true;
-          gsap.to(lines, {opacity:1,duration:1.1,ease:"sine.inOut",overwrite:true});
+          gsap.to(layers, {opacity:1,duration:.8,ease:"sine.inOut",overwrite:true});
         }, 3000);
       };
       const observer = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
-        schedule();
+        schedule(!visible);
       }, {threshold:.15});
       observer.observe(hero);
       const onActivity = () => schedule();
+      const onResize = () => schedule(true);
+      const resizeObserver = new ResizeObserver(onResize);
+      resizeObserver.observe(hero);
       hero.addEventListener("pointermove", onActivity, {passive:true});
       hero.addEventListener("pointerdown", onActivity, {passive:true});
       window.addEventListener("scroll", onActivity, {passive:true});
+      window.addEventListener("resize", onResize, {passive:true});
       document.addEventListener("visibilitychange", onActivity);
-      schedule();
       return () => {
-        disconnect();
-        gsap.killTweensOf(lines);
+        if (idleTimer) clearTimeout(idleTimer);
+        gsap.killTweensOf(layers);
         observer.disconnect();
+        resizeObserver.disconnect();
         hero.removeEventListener("pointermove", onActivity);
         hero.removeEventListener("pointerdown", onActivity);
         window.removeEventListener("scroll", onActivity);
+        window.removeEventListener("resize", onResize);
         document.removeEventListener("visibilitychange", onActivity);
         split.revert();
       };
@@ -166,44 +179,47 @@ export default function IntroSection() {
     <section ref={heroRef} className="original-hero relative isolate w-full min-h-svh flex flex-col justify-center items-center overflow-hidden bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155]" aria-labelledby="hero-title">
       <div className="hero-pattern absolute inset-0 pointer-events-none select-none" aria-hidden="true"/>
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true" style={{background:"radial-gradient(ellipse 70% 50% at 50% 50%, rgba(56,189,248,0.06) 0%, transparent 70%)"}}/>
-      <svg ref={linesRef} className="hero-connections absolute inset-0 z-10 w-full h-full pointer-events-none" aria-hidden="true" data-testid="hero-connections" viewBox="0 0 1000 1000" preserveAspectRatio="none">
-        {connections.map(([a,b]) => (
-          <line key={`${a}-${b}`} x1={stars[a][0]*10} y1={stars[a][1]*10} x2={stars[b][0]*10} y2={stars[b][1]*10} stroke="#38bdf8" strokeOpacity=".35" strokeWidth="1" vectorEffect="non-scaling-stroke"/>
-        ))}
+      <svg ref={linesRef} className="hero-connections absolute inset-0 z-10 w-full h-full pointer-events-none" aria-hidden="true" data-testid="hero-connections" viewBox={`0 0 ${constellation.width} ${constellation.height}`} preserveAspectRatio="none">
+        {constellation.links.map(([a,b]) => {
+          const start = constellation.stars[a], end = constellation.stars[b];
+          const distance = Math.hypot(start.x-end.x,start.y-end.y);
+          return <line key={`${a}-${b}`} x1={start.x} y1={start.y} x2={end.x} y2={end.y} stroke="#38bdf8" strokeOpacity={.15+.4*(1-distance/180)} strokeWidth="1" vectorEffect="non-scaling-stroke"/>;
+        })}
       </svg>
-      <div ref={starsRef} className="absolute inset-0 z-10 pointer-events-none" aria-hidden="true" data-testid="hero-stars">
-        {stars.map(([x,y,size,rotation],index)=>(
-          <svg key={index} className="hero-star" style={{left:`${x}%`,top:`${y}%`,width:size,height:size,transform:`translate(-50%, -50%) rotate(${rotation}deg)`}} viewBox="0 0 24 24" fill="#38BDF8">
+      <div ref={starsRef} className="hero-star-layer absolute inset-0 z-10 pointer-events-none" aria-hidden="true" data-testid="hero-stars">
+        {constellation.stars.map(({x,y,size,rotation},index)=>(
+          <svg key={index} className="hero-star" style={{left:x,top:y,width:size,height:size,transform:`translate(-50%, -50%) rotate(${rotation}deg)`}} viewBox="0 0 24 24" fill="#38BDF8">
             <path d="M12 2l3 6h6l-4 4 1 6-5-3-5 3 1-6-4-4h6z"/>
           </svg>
         ))}
       </div>
-      <div ref={burstRef} className="absolute inset-0 z-30 pointer-events-none" aria-hidden="true"/>
+      <div ref={burstRef} className="absolute inset-0 z-10 pointer-events-none" aria-hidden="true"/>
       <div className="original-hero-copy relative z-20 flex flex-col items-center text-center w-full px-5 sm:px-8 md:px-16 py-28 sm:py-32">
         <h1 id="hero-title" className="w-full font-black tracking-tight leading-none mb-4 sm:mb-6">
-          <span className="block text-slate-400 text-xs sm:text-sm font-light tracking-[0.3em] uppercase mb-3 sm:mb-4">Je suis</span>
-          <button ref={nameRef} aria-label="ODOUNLAMI OSCAR" type="button" onClick={pulseStars} className="hero-name text-sky-400 cursor-pointer select-none leading-[1.05] tracking-tight font-black">ODOUNLAMI OSCAR</button>
+          <span data-star-safe className="table mx-auto text-slate-400 text-xs sm:text-sm font-light tracking-[0.3em] uppercase mb-3 sm:mb-4">Je suis</span>
+          <button data-star-safe ref={nameRef} aria-label="ODOUNLAMI OSCAR" type="button" onClick={pulseStars} className="hero-name text-sky-400 cursor-pointer select-none leading-[1.05] tracking-tight font-black">ODOUNLAMI OSCAR</button>
         </h1>
         <div className="min-h-7 sm:min-h-8 mb-6 sm:mb-8 flex items-center justify-center">
-          <p className="text-sky-300 text-xs sm:text-sm lg:text-base font-semibold tracking-[0.20em] sm:tracking-[0.25em] uppercase">{roles[role]}</p>
+          <p data-star-safe className="text-sky-300 text-xs sm:text-sm lg:text-base font-semibold tracking-[0.20em] sm:tracking-[0.25em] uppercase">{roles[role]}</p>
         </div>
-        <div className="flex items-center gap-3 mb-6 sm:mb-8 w-full max-w-xs sm:max-w-md md:max-w-xl" aria-hidden="true">
+        <div data-star-safe className="flex items-center gap-3 mb-6 sm:mb-8 w-full max-w-xs sm:max-w-md md:max-w-xl" aria-hidden="true">
           <div className="flex-1 h-px bg-gradient-to-r from-transparent to-sky-400/40"/>
           <div className="w-1 h-1 rounded-full bg-sky-400/60"/><div className="w-1.5 h-1.5 rounded-full bg-sky-400"/><div className="w-1 h-1 rounded-full bg-sky-400/60"/>
           <div className="flex-1 h-px bg-gradient-to-l from-transparent to-sky-400/40"/>
         </div>
-        <p ref={copyRef} className="text-slate-400 text-sm sm:text-base md:text-lg 2xl:text-xl leading-relaxed tracking-wide mb-8 sm:mb-10 mx-auto max-w-xs sm:max-w-md md:max-w-xl 2xl:max-w-3xl">
+        <p data-star-safe ref={copyRef} className="text-slate-400 text-sm sm:text-base md:text-lg 2xl:text-xl leading-relaxed tracking-wide mb-8 sm:mb-10 mx-auto max-w-xs sm:max-w-md md:max-w-xl 2xl:max-w-3xl">
           Développeur spécialisé en <span className="text-slate-200 font-medium">architecture logicielle</span>, je conçois des systèmes web et mobile <span className="text-slate-200 font-medium">robustes, évolutifs</span> et orientés métier. Je travaille actuellement chez <span className="text-slate-200 font-medium">KPS Groupe</span>.
         </p>
         <div ref={ctasRef} className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full">
-          <Link data-magnetic href="/#contact" onClick={scrollTo("contact")} className="inline-flex min-h-11 justify-center items-center font-semibold tracking-wide rounded-xl transition-colors duration-300 bg-sky-400 hover:bg-sky-300 hover:shadow-[0_0_28px_rgba(56,189,248,0.4)] text-slate-900 text-sm sm:text-base px-5 sm:px-8 py-3">Me contacter</Link>
-          <Link data-magnetic href="/#projets" onClick={scrollTo("projets")} className="inline-flex min-h-11 justify-center items-center font-semibold tracking-wide rounded-xl border-2 border-sky-400 text-sky-400 hover:bg-sky-400/10 hover:shadow-[0_0_24px_rgba(56,189,248,0.18)] transition-colors duration-300 text-sm sm:text-base px-5 sm:px-8 py-3">Mes projets</Link>
+          <Link data-star-safe data-magnetic href="/#contact" onClick={scrollTo("contact")} className="inline-flex min-h-11 justify-center items-center font-semibold tracking-wide rounded-xl transition-colors duration-300 bg-sky-400 hover:bg-sky-300 hover:shadow-[0_0_28px_rgba(56,189,248,0.4)] text-slate-900 text-sm sm:text-base px-5 sm:px-8 py-3">Me contacter</Link>
+          <Link data-star-safe data-magnetic href="/#projets" onClick={scrollTo("projets")} className="inline-flex min-h-11 justify-center items-center font-semibold tracking-wide rounded-xl border-2 border-sky-400 text-sky-400 hover:bg-sky-400/10 hover:shadow-[0_0_24px_rgba(56,189,248,0.18)] transition-colors duration-300 text-sm sm:text-base px-5 sm:px-8 py-3">Mes projets</Link>
         </div>
-        <a href="/cv-oscar-odounlami.pdf" download className="mt-4 inline-flex min-h-11 items-center text-sm text-slate-300 hover:text-sky-400 transition-colors underline underline-offset-4">Télécharger mon CV</a>
-        <div className="mt-9 sm:mt-12 flex flex-col items-center gap-2" aria-hidden="true">
+        <a data-star-safe href="/cv-oscar-odounlami.pdf" download className="mt-4 inline-flex min-h-11 items-center text-sm text-slate-300 hover:text-sky-400 transition-colors underline underline-offset-4">Télécharger mon CV</a>
+        <div data-star-safe className="mt-9 sm:mt-12 flex flex-col items-center gap-2" aria-hidden="true">
           <div className="w-px h-10 sm:h-14 bg-gradient-to-b from-sky-400/50 to-transparent"/><div className="w-1.5 h-1.5 rounded-full bg-sky-400/50"/>
         </div>
       </div>
     </section>
   );
 }
+

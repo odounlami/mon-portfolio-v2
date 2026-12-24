@@ -67,6 +67,9 @@ const parcours = [
   },
 ];
 
+// Current roles first, then past experiences and training in reverse chronology.
+const orderedParcours = [...parcours].reverse().sort((a,b) => Number(b.actuel)-Number(a.actuel));
+
 export default function Parcours() {
   return (
     <section
@@ -119,7 +122,7 @@ export default function Parcours() {
           />
 
           <div className="space-y-6 sm:space-y-8 md:space-y-16">
-            {parcours.map((item, i) => {
+            {orderedParcours.map((item, i) => {
               const isLeft = i % 2 === 0;
               return (
                 <div
@@ -339,3 +342,4 @@ function Dot({ item }: { item: (typeof parcours)[number] }) {
     </div>
   );
 }
+

@@ -43,8 +43,9 @@ export default async function ProjectDetailPage({params}:Props) {
             src={project.image}
             alt={project.title}
             fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 1152px"
-            className="object-contain"
+            sizes="(max-width: 640px) 100vw, (max-width: 1440px) 95vw, 1650px"
+            data-project-cover
+            className="object-cover object-top"
             preload
           />
 
@@ -220,3 +221,4 @@ function FeatureItem({ text }: { text: string }) {
     </li>
   );
 }
+

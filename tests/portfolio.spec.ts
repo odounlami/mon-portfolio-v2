@@ -5,7 +5,7 @@ for (const width of [320, 375, 768, 1024, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await expect(page.locator("#hero-title")).toContainText("ODOUNLAMI OSCAR");
-    await expect(page.getByTestId("hero-stars").locator("svg").first()).toBeVisible();
+    await expect(page.getByTestId("hero-stars")).toBeAttached();
     await expect(page.getByTestId("timeline-item")).toHaveCount(6);
     await expect(page.getByRole("heading", {name:"Mon Parcours"})).toBeVisible();
     await expect(page.getByRole("heading", {name:"Mes Compétences"})).toBeVisible();
@@ -77,6 +77,9 @@ test("original design: equal project cards, alternating timeline and manual skil
   const projects=await page.locator("#projets article").evaluateAll(nodes=>nodes.map(n=>Math.round(n.getBoundingClientRect().width)));
   expect(new Set(projects).size).toBe(1);
   const items=page.getByTestId("timeline-item");
+  await expect(items.nth(0)).toContainText("KPS Groupe");
+  await expect(items.nth(1)).toContainText("Designer UI-UX freelance");
+  await expect(items.last()).toContainText("Licence en Architecture Logicielle");
   const first=await items.nth(0).locator(".md\\:grid h3").evaluate(el=>el.getBoundingClientRect().left);
   const second=await items.nth(1).locator(".md\\:grid h3").evaluate(el=>el.getBoundingClientRect().left);
   expect(second).toBeGreaterThan(first);
@@ -145,8 +148,17 @@ test("GSAP constellation appears after idle and magnetic buttons return to origi
   await page.goto("/");
   const lines=page.getByTestId("hero-connections");
   const opacity=()=>lines.evaluate(el=>Number(getComputedStyle(el).opacity));
-  await expect(lines.locator("line")).toHaveCount(14);
   await expect.poll(opacity,{timeout:7000}).toBeGreaterThan(.85);
+  expect(await lines.locator("line").count()).toBeGreaterThan(0);
+  const initialPositions = await page.locator(".hero-star").evaluateAll(nodes => nodes.map(node => node.getAttribute("style")));
+  const initialStarCount=initialPositions.length;
+  expect(initialStarCount).toBeGreaterThanOrEqual(3);
+  expect(await lines.locator("line").count()).toBeLessThan(initialStarCount);
+  const overlaps = () => page.evaluate(() => {
+    const protectedRects=Array.from(document.querySelectorAll("[data-star-safe]")).map(el=>el.getBoundingClientRect());
+    return Array.from(document.querySelectorAll(".hero-star")).some(star=>{const r=star.getBoundingClientRect();return protectedRects.some(t=>r.left<t.right && r.right>t.left && r.top<t.bottom && r.bottom>t.top);});
+  });
+  expect(await overlaps()).toBe(false);
   if (process.env.PORTFOLIO_SCREENSHOTS) await page.screenshot({path:`${process.env.PORTFOLIO_SCREENSHOTS}/motion-idle.png`});
   const cta=page.getByRole("link",{name:"Me contacter",exact:true});
   const box=await cta.boundingBox();
@@ -158,7 +170,70 @@ test("GSAP constellation appears after idle and magnetic buttons return to origi
   await page.mouse.move(20,160);
   await expect.poll(translation).toBeLessThan(.5);
   await expect.poll(opacity,{timeout:7000}).toBeGreaterThan(.85);
+  expect(await page.locator(".hero-star").evaluateAll(nodes => nodes.map(node => node.getAttribute("style")))).not.toEqual(initialPositions);
+  expect(await overlaps()).toBe(false);
   await page.getByRole("button",{name:"ODOUNLAMI OSCAR"}).click();
   await expect(page.locator(".hero-burst")).toHaveCount(10);
   await expect(page.locator(".hero-burst")).toHaveCount(0);
 });
+
+
+test("constellation geometry excludes text and supports isolated stars", async () => {
+  const {generateConstellation, segmentIntersectsRect, CONNECTION_DISTANCE} = await import("../src/libs/hero-constellation");
+  for (const [width,height,rect] of [
+    [320,900,{left:12,top:160,right:308,bottom:730}],
+    [1440,900,{left:310,top:135,right:1130,bottom:775}],
+    [2560,1080,{left:770,top:190,right:1790,bottom:890}],
+  ] as const) {
+    for (let seed=1;seed<=100;seed++) {
+      let state=seed;
+      const random=()=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return state/4294967296;};
+      const {stars,links}=generateConstellation(width,height,rect,random);
+      expect(stars.length).toBeGreaterThan(0);
+      const linked=new Set<number>();
+      for (const [a,b] of links) {
+        linked.add(a); linked.add(b);
+        expect(Math.hypot(stars[a].x-stars[b].x,stars[a].y-stars[b].y)).toBeLessThan(CONNECTION_DISTANCE);
+        expect(segmentIntersectsRect(stars[a],stars[b],rect)).toBe(false);
+      }
+      if (width>=1440) expect(links.length).toBeGreaterThan(0);
+      expect(linked.size).toBeLessThan(stars.length);
+      for (const star of stars) {
+        const r=star.size*Math.SQRT1_2;
+        expect(star.x+r < rect.left || star.x-r > rect.right || star.y+r < rect.top || star.y-r > rect.bottom).toBe(true);
+      }
+    }
+  }
+});
+
+test("skill slide never translates or moves its buttons, even on rapid navigation", async ({page}) => {
+  await page.goto("/");
+  const next=page.getByRole("button",{name:"Compétences suivantes"});
+  await next.scrollIntoViewIfNeeded();
+  const dots=()=>page.getByTestId("skills-indicators").locator("button").evaluateAll(nodes=>nodes.map(node=>Math.round(node.getBoundingClientRect().left)));
+  const before=await dots();
+  for(let i=0;i<3;i++) {
+    await next.click();
+    expect(await page.locator('[data-skill-slide][aria-hidden="false"]').evaluate(el=>getComputedStyle(el).transform)).toBe("none");
+    expect(await dots()).toEqual(before);
+    expect(await next.evaluate(el=>el.matches(":focus-visible"))).toBe(false);
+  }
+  await expect(page.getByRole("heading",{name:"Mobile",exact:true})).toBeVisible();
+  await next.press("Tab");
+  expect(await page.evaluate(()=>document.activeElement?.matches(":focus-visible"))).toBe(true);
+});
+
+for (const width of [375,1920]) {
+  test(`project cover fills its background at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width,height:900});
+    await page.goto("/projets/7");
+    const cover=page.locator("[data-project-cover]");
+    await expect(cover).toBeVisible();
+    await expect.poll(()=>cover.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    expect(await cover.evaluate(el=>getComputedStyle(el).objectFit)).toBe("cover");
+    expect(await cover.evaluate(el=>Math.abs(el.getBoundingClientRect().width-el.parentElement!.getBoundingClientRect().width))).toBeLessThan(1);
+    const gallery=page.locator('img[alt^="Screenshot"]');
+    expect(await gallery.first().evaluate(el=>getComputedStyle(el).objectFit)).toBe("contain");
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}

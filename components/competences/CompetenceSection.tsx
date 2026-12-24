@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { skillGroups } from "@/data/skills";
 
@@ -10,14 +10,16 @@ export default function CompetenceSection() {
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
   const initialSkillsCount = 7;
   const carouselRef = useRef<HTMLDivElement>(null);
-  const direction = useRef(1);
+  const lastIndex = useRef(currentIndex);
   // Reserve the longest collapsed category; arrows stay anchored to the first row.
   const maxSlots = Math.max(...skillGroups.map(group => Math.min(group.skills.length, initialSkillsCount) + Number(group.skills.length > initialSkillsCount)));
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (lastIndex.current === currentIndex) return;
+    lastIndex.current = currentIndex;
     const panel = carouselRef.current?.querySelector<HTMLElement>('[data-skill-slide][aria-hidden="false"]');
     if (!panel || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
-      gsap.fromTo(panel,{opacity:.45,x:direction.current*24},{opacity:1,x:0,duration:.38,ease:"power2.out",clearProps:"opacity,transform"});
+      gsap.fromTo(panel,{opacity:.86},{opacity:1,duration:.22,ease:"power2.out",clearProps:"opacity"});
     },panel);
     return () => ctx.revert();
   },[currentIndex]);
@@ -53,8 +55,8 @@ export default function CompetenceSection() {
     setCurrentIndex((index + skillGroups.length) % skillGroups.length);
     setExpandedCategories(new Set());
   }, []);
-  const nextSlide = () => { direction.current=1; goToSlide(currentIndex + 1); };
-  const prevSlide = () => { direction.current=-1; goToSlide(currentIndex - 1); };
+  const nextSlide = () => goToSlide(currentIndex + 1);
+  const prevSlide = () => goToSlide(currentIndex - 1);
 
   return (
     <section
@@ -79,7 +81,7 @@ export default function CompetenceSection() {
         {/* Flèches */}
         <button
           onClick={prevSlide}
-          className="absolute left-0 top-1 sm:top-[8rem] sm:-translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-300  z-20 focus:outline-none focus:ring-4 focus:ring-blue-500/50"
+          className="absolute left-0 top-1 sm:top-[8rem] sm:-translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm transition-colors duration-200 z-20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
           aria-label="Compétences précédentes"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -89,7 +91,7 @@ export default function CompetenceSection() {
 
         <button
           onClick={nextSlide}
-          className="absolute right-0 top-1 sm:top-[8rem] sm:-translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-300  z-20 focus:outline-none focus:ring-4 focus:ring-blue-500/50"
+          className="absolute right-0 top-1 sm:top-[8rem] sm:-translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm transition-colors duration-200 z-20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
           aria-label="Compétences suivantes"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -165,7 +167,7 @@ export default function CompetenceSection() {
                     {hasMore && (
                       <button
                         onClick={() => toggleCategoryExpansion(group.title)}
-                        className="skill-card group relative bg-gradient-to-br from-slate-800/30 to-slate-900/30 backdrop-blur-sm border-2 border-dashed border-slate-600/50 rounded-xl p-3 sm:p-4 min-h-[120px] sm:min-h-[140px] flex flex-col items-center justify-center text-center hover:border-blue-500/50 hover:bg-slate-800/50 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-blue-500/50"
+                        className="skill-card group relative bg-gradient-to-br from-slate-800/30 to-slate-900/30 backdrop-blur-sm border-2 border-dashed border-slate-600/50 rounded-xl p-3 sm:p-4 min-h-[120px] sm:min-h-[140px] flex flex-col items-center justify-center text-center hover:border-blue-500/50 hover:bg-slate-800/50 transition-all duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
                         aria-expanded={isExpanded}
                         aria-label={
                           isExpanded
@@ -200,15 +202,13 @@ export default function CompetenceSection() {
           {skillGroups.map((_, index) => (
             <button
               key={index}
-              onClick={() => {direction.current=index >= currentIndex ? 1 : -1; goToSlide(index);}}
-              className={`transition-all duration-300 rounded-full focus:outline-none focus:ring-4 focus:ring-blue-500/50 ${
-                index === currentIndex
-                  ? "w-8 h-2 bg-gradient-to-r from-blue-500 to-purple-500"
-                  : "w-2 h-2 bg-white/30 hover:bg-white/50"
-              }`}
+              onClick={() => goToSlide(index)}
+              className="w-6 h-8 flex items-center justify-center rounded-full group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/70"
               aria-label={`Aller à ${skillGroups[index].title}`}
               aria-current={index === currentIndex ? "true" : "false"}
-            />
+            >
+              <span aria-hidden="true" className={`h-2 rounded-full transition-colors duration-200 ${index === currentIndex ? "w-6 bg-gradient-to-r from-blue-500 to-purple-500" : "w-2 bg-white/30 group-hover:bg-white/50"}`}/>
+            </button>
           ))}
         </div>
         <p className="text-sm text-white/40">
@@ -228,3 +228,4 @@ export default function CompetenceSection() {
     </section>
   );
 }
+

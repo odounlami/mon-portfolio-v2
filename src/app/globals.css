@@ -47,9 +47,9 @@ html { font-size: clamp(16px, 1.02vw, 20px); scroll-padding-top: 5rem; scroll-be
 .hero-pattern { opacity:.12; background-image: linear-gradient(to right, rgba(56,189,248,.35) 1px, transparent 1px), linear-gradient(to bottom, rgba(56,189,248,.35) 1px, transparent 1px); background-size: clamp(24px, 4.2vw, 76px) clamp(24px, 4.2vw, 76px); }
 .hero-name { font-size: clamp(1.92rem, 5.65vw, 6rem); overflow-wrap: anywhere; }
 .hero-star { position: absolute; opacity: .68; }
-.hero-connections { opacity:0; }
+.hero-connections, .hero-star-layer { opacity:0; }
 @media(max-width: 640px) { .hero-star { opacity:.48; } .hero-connections { filter:opacity(.75); } }
-@media (prefers-reduced-motion: reduce) { .hero-connections { opacity:.55; } }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
   *,*::before,*::after { animation: none !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
@@ -58,3 +58,4 @@ html { font-size: clamp(16px, 1.02vw, 20px); scroll-padding-top: 5rem; scroll-be
 
 .skills-category-title { min-height: 2.5rem; display:flex; align-items:center; justify-content:center; }
 @media(min-width:640px){ .skills-category-title { min-height: 2.25rem; } }
+
