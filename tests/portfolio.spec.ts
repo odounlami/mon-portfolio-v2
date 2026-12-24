@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-for (const width of [320, 375, 768, 1024, 1440, 1920, 2560]) {
+for (const width of [320, 375, 640, 768, 1024, 1440, 1920, 2560]) {
   test(`responsive at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await expect(page.locator("#hero-title")).toContainText("ODOUNLAMI OSCAR");
     await expect(page.getByTestId("hero-stars")).toBeAttached();
     await expect(page.getByTestId("timeline-item")).toHaveCount(6);
+    if (width < 1024) await expect(page.getByTestId("timeline-item").first().locator(".lg\\:hidden")).toBeVisible();
     await expect(page.getByRole("heading", {name:"Mon Parcours"})).toBeVisible();
     await expect(page.getByRole("heading", {name:"Mes Compétences"})).toBeVisible();
     await expect(page.getByRole("heading", { name: "Master 1", exact: true })).toHaveCount(0);
@@ -82,8 +83,8 @@ test("original design: equal project cards, alternating timeline and manual skil
   await expect(items.nth(2)).toContainText("Designer UI-UX freelance");
   await expect(items.nth(2)).toContainText("Actuel");
   await expect(items.last()).toContainText("Licence en Architecture Logicielle");
-  const first=await items.nth(0).locator(".md\\:grid h3").evaluate(el=>el.getBoundingClientRect().left);
-  const second=await items.nth(1).locator(".md\\:grid h3").evaluate(el=>el.getBoundingClientRect().left);
+  const first=await items.nth(0).locator(".lg\\:grid h3").evaluate(el=>el.getBoundingClientRect().left);
+  const second=await items.nth(1).locator(".lg\\:grid h3").evaluate(el=>el.getBoundingClientRect().left);
   expect(second).toBeGreaterThan(first);
   await page.getByRole("button",{name:"Compétences suivantes"}).click();
   await expect(page.getByRole("heading",{name:"Back-end",exact:true})).toBeVisible();
