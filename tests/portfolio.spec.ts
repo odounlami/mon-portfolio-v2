@@ -78,7 +78,9 @@ test("original design: equal project cards, alternating timeline and manual skil
   expect(new Set(projects).size).toBe(1);
   const items=page.getByTestId("timeline-item");
   await expect(items.nth(0)).toContainText("KPS Groupe");
-  await expect(items.nth(1)).toContainText("Designer UI-UX freelance");
+  await expect(items.nth(1)).toContainText("DeafSync");
+  await expect(items.nth(2)).toContainText("Designer UI-UX freelance");
+  await expect(items.nth(2)).toContainText("Actuel");
   await expect(items.last()).toContainText("Licence en Architecture Logicielle");
   const first=await items.nth(0).locator(".md\\:grid h3").evaluate(el=>el.getBoundingClientRect().left);
   const second=await items.nth(1).locator(".md\\:grid h3").evaluate(el=>el.getBoundingClientRect().left);
