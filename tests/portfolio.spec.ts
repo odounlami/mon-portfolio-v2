@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-for (const width of [320, 375, 768, 1024, 1440, 1920, 2560]) {
+for (const width of [320, 375, 640, 768, 1024, 1440, 1920, 2560]) {
   test(`responsive at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await expect(page.locator("#hero-title")).toContainText("ODOUNLAMI OSCAR");
     await expect(page.getByTestId("hero-stars")).toBeAttached();
     await expect(page.getByTestId("timeline-item")).toHaveCount(6);
+    if (width < 1024) await expect(page.getByTestId("timeline-item").first().locator(".lg\\:hidden")).toBeVisible();
     await expect(page.getByRole("heading", {name:"Mon Parcours"})).toBeVisible();
     await expect(page.getByRole("heading", {name:"Mes Compétences"})).toBeVisible();
     await expect(page.getByRole("heading", { name: "Master 1", exact: true })).toHaveCount(0);
@@ -78,10 +79,12 @@ test("original design: equal project cards, alternating timeline and manual skil
   expect(new Set(projects).size).toBe(1);
   const items=page.getByTestId("timeline-item");
   await expect(items.nth(0)).toContainText("KPS Groupe");
-  await expect(items.nth(1)).toContainText("Designer UI-UX freelance");
+  await expect(items.nth(1)).toContainText("DeafSync");
+  await expect(items.nth(2)).toContainText("Designer UI-UX freelance");
+  await expect(items.nth(2)).toContainText("Actuel");
   await expect(items.last()).toContainText("Licence en Architecture Logicielle");
-  const first=await items.nth(0).locator(".md\\:grid h3").evaluate(el=>el.getBoundingClientRect().left);
-  const second=await items.nth(1).locator(".md\\:grid h3").evaluate(el=>el.getBoundingClientRect().left);
+  const first=await items.nth(0).locator(".lg\\:grid h3").evaluate(el=>el.getBoundingClientRect().left);
+  const second=await items.nth(1).locator(".lg\\:grid h3").evaluate(el=>el.getBoundingClientRect().left);
   expect(second).toBeGreaterThan(first);
   await page.getByRole("button",{name:"Compétences suivantes"}).click();
   await expect(page.getByRole("heading",{name:"Back-end",exact:true})).toBeVisible();
@@ -109,7 +112,7 @@ test("pagination supports a catalogue of more than twelve projects", async () =>
   expect(limits).toEqual([6,12,18,20]);
 });
 
-for (const width of [320,375,768,1920]) {
+for (const width of [320,375,640,768,1024,1920]) {
   test(`skills navigation stays fixed at ${width}px`, async ({page}) => {
     await page.setViewportSize({width,height:900});
     await page.goto("/");
@@ -130,6 +133,11 @@ for (const width of [320,375,768,1920]) {
       await next.click();
       await expect(page.getByRole("heading",{name:category,exact:true})).toBeVisible();
       await expect.poll(positions).toEqual(initial);
+      const panel = page.locator('[data-skill-slide][aria-hidden="false"]');
+      expect(await panel.count()).toBe(1);
+      expect(await panel.evaluate(el=>getComputedStyle(el).opacity)).toBe("1");
+      expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       if (width===1920 && process.env.PORTFOLIO_SCREENSHOTS && ["Back-end","Langages"].includes(category)) {
         await expect.poll(()=>page.locator('[data-skill-slide][aria-hidden="false"]').evaluate(el=>Number(getComputedStyle(el).opacity))).toBe(1);
         await page.evaluate(()=>window.scrollTo({top:document.querySelector("#competences")!.getBoundingClientRect().top+window.scrollY-80,behavior:"instant"}));
@@ -216,7 +224,7 @@ test("skill slide never translates or moves its buttons, even on rapid navigatio
   const before=await dots();
   for(let i=0;i<3;i++) {
     await next.click();
-    expect(await page.locator('[data-skill-slide][aria-hidden="false"]').evaluate(el=>getComputedStyle(el).transform)).toBe("none");
+    expect(await page.locator('[data-skill-slide][aria-hidden="false"]').evaluate(el=>({transform:getComputedStyle(el).transform,opacity:getComputedStyle(el).opacity}))).toEqual({transform:"none",opacity:"1"});
     expect(await dots()).toEqual(before);
     expect(await next.evaluate(el=>el.matches(":focus-visible"))).toBe(false);
   }

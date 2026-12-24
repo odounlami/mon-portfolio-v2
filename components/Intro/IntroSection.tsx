@@ -211,7 +211,7 @@ export default function IntroSection() {
         ))}
       </div>
       <div ref={burstRef} className="absolute inset-0 z-10 pointer-events-none" aria-hidden="true"/>
-      <div className="original-hero-copy relative z-20 flex flex-col items-center text-center w-full px-5 sm:px-8 md:px-16 py-28 sm:py-32">
+      <div className="original-hero-copy relative z-20 flex flex-col items-center text-center w-full px-5 sm:px-8 md:px-16 py-20 sm:py-28 md:py-32">
         <h1 id="hero-title" className="w-full font-black tracking-tight leading-none mb-4 sm:mb-6">
           <span data-star-safe className="table mx-auto text-slate-400 text-xs sm:text-sm font-light tracking-[0.3em] uppercase mb-3 sm:mb-4">Je suis</span>
           <button data-star-safe ref={nameRef} aria-label="ODOUNLAMI OSCAR" type="button" onClick={pulseStars} className="hero-name text-sky-400 cursor-pointer select-none leading-[1.05] tracking-tight font-black">ODOUNLAMI OSCAR</button>
@@ -224,7 +224,7 @@ export default function IntroSection() {
           <div className="w-1 h-1 rounded-full bg-sky-400/60"/><div className="w-1.5 h-1.5 rounded-full bg-sky-400"/><div className="w-1 h-1 rounded-full bg-sky-400/60"/>
           <div className="flex-1 h-px bg-gradient-to-l from-transparent to-sky-400/40"/>
         </div>
-        <p data-star-safe ref={copyRef} className="text-slate-400 text-sm sm:text-base md:text-lg 2xl:text-xl leading-relaxed tracking-wide mb-8 sm:mb-10 mx-auto max-w-xs sm:max-w-md md:max-w-xl 2xl:max-w-3xl">
+        <p data-star-safe ref={copyRef} className="text-slate-400 text-sm sm:text-base md:text-lg 2xl:text-xl leading-relaxed tracking-wide mb-6 sm:mb-10 mx-auto max-w-xs sm:max-w-md md:max-w-xl 2xl:max-w-3xl">
           Développeur spécialisé en <span className="text-slate-200 font-medium">architecture logicielle</span>, je conçois des systèmes web et mobile <span className="text-slate-200 font-medium">robustes, évolutifs</span> et orientés métier. Je travaille actuellement chez <span className="text-slate-200 font-medium">KPS Groupe</span>.
         </p>
         <div ref={ctasRef} className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full">
@@ -232,7 +232,7 @@ export default function IntroSection() {
           <Link data-star-safe data-magnetic href="/#projets" onClick={scrollTo("projets")} className="inline-flex min-h-11 justify-center items-center font-semibold tracking-wide rounded-xl border-2 border-sky-400 text-sky-400 hover:bg-sky-400/10 hover:shadow-[0_0_24px_rgba(56,189,248,0.18)] transition-colors duration-300 text-sm sm:text-base px-5 sm:px-8 py-3">Mes projets</Link>
         </div>
         <a data-star-safe href="/cv-oscar-odounlami.pdf" download className="mt-4 inline-flex min-h-11 items-center text-sm text-slate-300 hover:text-sky-400 transition-colors underline underline-offset-4">Télécharger mon CV</a>
-        <div data-star-safe className="mt-9 sm:mt-12 flex flex-col items-center gap-2" aria-hidden="true">
+        <div data-star-safe className="mt-6 sm:mt-12 flex flex-col items-center gap-2" aria-hidden="true">
           <div className="w-px h-10 sm:h-14 bg-gradient-to-b from-sky-400/50 to-transparent"/><div className="w-1.5 h-1.5 rounded-full bg-sky-400/50"/>
         </div>
       </div>

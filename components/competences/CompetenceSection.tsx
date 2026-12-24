@@ -1,28 +1,15 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useState, useCallback, useLayoutEffect, useRef } from "react";
-import gsap from "gsap";
+import { useState, useCallback } from "react";
 import { skillGroups } from "@/data/skills";
 
 export default function CompetenceSection() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
   const initialSkillsCount = 7;
-  const carouselRef = useRef<HTMLDivElement>(null);
-  const lastIndex = useRef(currentIndex);
   // Reserve the longest collapsed category; arrows stay anchored to the first row.
   const maxSlots = Math.max(...skillGroups.map(group => Math.min(group.skills.length, initialSkillsCount) + Number(group.skills.length > initialSkillsCount)));
-  useLayoutEffect(() => {
-    if (lastIndex.current === currentIndex) return;
-    lastIndex.current = currentIndex;
-    const panel = carouselRef.current?.querySelector<HTMLElement>('[data-skill-slide][aria-hidden="false"]');
-    if (!panel || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(panel,{opacity:.86},{opacity:1,duration:.22,ease:"power2.out",clearProps:"opacity"});
-    },panel);
-    return () => ctx.revert();
-  },[currentIndex]);
   const toggleCategoryExpansion = (categoryTitle: string) => {
     setExpandedCategories(prev => {
       const next = new Set(prev);
@@ -60,14 +47,14 @@ export default function CompetenceSection() {
 
   return (
     <section
-      className="w-full min-h-screen flex flex-col justify-start items-center bg-[#0F172A] text-white py-20 lg:pt-28 px-4"
+      className="w-full lg:min-h-screen flex flex-col justify-start items-center bg-[#0F172A] text-white py-14 sm:py-20 lg:pt-28 px-3 sm:px-4"
       aria-labelledby="skills-title"
     >
       {/* Titre */}
-      <div className="w-full max-w-[76rem] mb-10 sm:mb-16">
+      <div className="w-full max-w-[76rem] mb-7 sm:mb-16">
         <h2
           id="skills-title"
-          className="text-4xl md:text-5xl lg:text-6xl font-bold text-center"
+          className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-center"
         >
           Mes{" "}
           <span className="bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent">
@@ -77,11 +64,11 @@ export default function CompetenceSection() {
       </div>
 
       {/* Container */}
-      <div className="relative w-full max-w-[76rem] px-0 sm:px-14 lg:px-16" data-testid="skills-carousel">
+      <div className="relative w-full max-w-[76rem] px-0 sm:px-12 lg:px-16" data-testid="skills-carousel">
         {/* Flèches */}
         <button
           onClick={prevSlide}
-          className="absolute left-0 top-1 sm:top-[8rem] sm:-translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm transition-colors duration-200 z-20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
+          className="absolute left-0 top-1.5 sm:top-[8rem] sm:-translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-colors duration-150 z-20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
           aria-label="Compétences précédentes"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -91,7 +78,7 @@ export default function CompetenceSection() {
 
         <button
           onClick={nextSlide}
-          className="absolute right-0 top-1 sm:top-[8rem] sm:-translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm transition-colors duration-200 z-20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
+          className="absolute right-0 top-1.5 sm:top-[8rem] sm:-translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-colors duration-150 z-20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
           aria-label="Compétences suivantes"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -106,15 +93,17 @@ export default function CompetenceSection() {
           aria-label="Carrousel de compétences"
           aria-live="polite"
         >
-          <div ref={carouselRef} className="grid">
+          <div className="grid">
             {/* Invisible sizing grid keeps navigation fixed across collapsed categories. */}
             <div aria-hidden="true" className="invisible pointer-events-none col-start-1 row-start-1 px-1 sm:px-4">
-              <div className="skills-category-title mb-8 text-center text-xl sm:text-3xl font-bold">Langages</div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
-                {Array.from({length:maxSlots},(_,index)=><div key={index} className="min-h-[120px] sm:min-h-[140px]"/>)}
+              <div className="skills-category-title h-14 sm:h-10 mb-5 sm:mb-8 text-center text-xl sm:text-3xl font-bold">Langages</div>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-6">
+                {Array.from({length:maxSlots},(_,index)=><div key={index} className="min-h-[108px] sm:min-h-[140px]"/>)}
               </div>
             </div>
             {skillGroups.map((group, groupIndex) => {
+              // Only the current panel is painted, with no opacity transition or layered blur.
+              if (groupIndex !== currentIndex) return null;
               const isExpanded = expandedCategories.has(group.title);
               const visibleSkills = isExpanded
                 ? group.skills
@@ -124,17 +113,16 @@ export default function CompetenceSection() {
               return (
                 <div
                   key={group.title}
-                  className={`w-full min-w-0 col-start-1 row-start-1 px-1 sm:px-4 slide-${groupIndex} ${groupIndex !== currentIndex ? "invisible pointer-events-none" : ""}`}
+                  className="w-full min-w-0 col-start-1 row-start-1 px-1 sm:px-4"
                   data-skill-slide
-                  aria-hidden={groupIndex !== currentIndex}
-                  inert={groupIndex !== currentIndex}
+                  aria-hidden={false}
                 >
-                  <h3 className="skills-category-title text-xl sm:text-3xl font-bold mb-8 text-center text-blue-400 px-10 sm:px-0">
+                  <h3 className="skills-category-title h-14 sm:h-10 text-xl sm:text-3xl leading-tight font-bold mb-5 sm:mb-8 text-center text-blue-400 px-12 sm:px-0">
                     {group.title}
                   </h3>
 
                   <div
-                    className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6"
+                    className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-6"
                     role="list"
                     aria-label={`Compétences ${group.title}`}
                   >
@@ -143,11 +131,11 @@ export default function CompetenceSection() {
                       return (
                         <div
                           key={skill.name}
-                          className="skill-card group relative bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm border border-slate-700/50 rounded-xl p-3 sm:p-4 min-h-[120px] sm:min-h-[140px] flex flex-col items-center justify-center text-center hover:border-blue-500/50 hover:shadow-lg hover:shadow-blue-500/10 transition-all duration-300"
+                          className="skill-card group relative bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-slate-700/50 rounded-xl p-2 sm:p-4 min-w-0 min-h-[108px] sm:min-h-[140px] flex flex-col items-center justify-center text-center hover:border-blue-500/50 hover:shadow-lg hover:shadow-blue-500/10 transition-all duration-300"
                           role="listitem"
                         >
                           <div
-                            className={`w-10 h-10 mb-3 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300 ${colorClass}`}
+                            className={`w-10 h-10 mb-2 sm:mb-3 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300 ${colorClass}`}
                             aria-hidden="true"
                           >
                             {skill.iconType === "image" ? (
@@ -157,7 +145,7 @@ export default function CompetenceSection() {
                               return <IconComponent className="w-5 h-5" />;
                             })()}
                           </div>
-                          <p className="text-sm xl:text-base font-medium text-slate-300 group-hover:text-blue-300 transition-colors">
+                          <p className="max-w-full break-words text-xs sm:text-sm xl:text-base font-medium text-slate-300 group-hover:text-blue-300 transition-colors">
                             {skill.name}
                           </p>
                         </div>
@@ -167,7 +155,7 @@ export default function CompetenceSection() {
                     {hasMore && (
                       <button
                         onClick={() => toggleCategoryExpansion(group.title)}
-                        className="skill-card group relative bg-gradient-to-br from-slate-800/30 to-slate-900/30 backdrop-blur-sm border-2 border-dashed border-slate-600/50 rounded-xl p-3 sm:p-4 min-h-[120px] sm:min-h-[140px] flex flex-col items-center justify-center text-center hover:border-blue-500/50 hover:bg-slate-800/50 transition-all duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
+                        className="skill-card group relative bg-gradient-to-br from-slate-800/30 to-slate-900/30 border-2 border-dashed border-slate-600/50 rounded-xl p-2 sm:p-4 min-w-0 min-h-[108px] sm:min-h-[140px] flex flex-col items-center justify-center text-center hover:border-blue-500/50 hover:bg-slate-800/50 transition-all duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
                         aria-expanded={isExpanded}
                         aria-label={
                           isExpanded
@@ -176,14 +164,14 @@ export default function CompetenceSection() {
                         }
                       >
                         <div
-                          className="w-10 h-10 mb-3 bg-blue-500/20 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300"
+                          className="w-10 h-10 mb-2 sm:mb-3 bg-blue-500/20 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300"
                           aria-hidden="true"
                         >
                           <span className="text-2xl font-light text-blue-400">
                             {isExpanded ? "×" : "+"}
                           </span>
                         </div>
-                        <p className="text-sm font-medium text-blue-300 group-hover:text-blue-200 transition-colors">
+                        <p className="max-w-full break-words text-xs sm:text-sm font-medium text-blue-300 group-hover:text-blue-200 transition-colors">
                           {isExpanded ? "Moins" : `${group.skills.length - initialSkillsCount} de plus`}
                         </p>
                       </button>
@@ -197,7 +185,7 @@ export default function CompetenceSection() {
       </div>
 
       {/* Indicateurs */}
-      <div className="mt-12 flex flex-col items-center gap-4" data-testid="skills-indicators">
+      <div className="mt-7 sm:mt-12 flex flex-col items-center gap-3 sm:gap-4" data-testid="skills-indicators">
         <div className="flex items-center gap-2">
           {skillGroups.map((_, index) => (
             <button
