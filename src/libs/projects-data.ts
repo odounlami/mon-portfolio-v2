@@ -1,3 +1,12 @@
+import type { StaticImageData } from "next/image";
+import ipponHome from "../../public/assets/images/ippon.jpg";
+import ipponModes from "../../public/assets/images/ippon-modes.jpg";
+import terminalDocs from "../../public/assets/images/documentation_terminal.png";
+import footballForm from "../../public/assets/images/football2.png";
+import footballResult from "../../public/assets/images/football3.png";
+import studioHome from "../../public/assets/images/Studio.png";
+import studioDetails from "../../public/assets/images/Studio2.png";
+
 // =========================
 // TYPES
 // =========================
@@ -13,7 +22,7 @@ export interface Project {
   tech: string[];
   features: string[];
   challenges?: string;
-  screenshots?: string[];
+  screenshots?: StaticImageData[];
   liveUrl?: string;
   githubUrl?: string;
 }
@@ -53,8 +62,8 @@ export const PROJECTS: Project[] = [
     challenges:
       "Synchroniser les états de partie et les réponses des joueurs sans dépendre d’un serveur traditionnel, garantir la cohérence des scores et gérer les reconnexions. Concevoir un barème qui accepte les variantes légitimes de réponses libres tout en refusant les confusions, structurer un catalogue évolutif et tester les migrations, la persistance et les scénarios multijoueur avant le déploiement.",
     screenshots: [
-      "/assets/images/ippon.jpg",
-      "/assets/images/ippon-modes.jpg",
+      ipponHome,
+      ipponModes,
     ],
     liveUrl: "https://anime-duel-production.oscarmoyede.workers.dev/",
   },
@@ -113,7 +122,7 @@ export const PROJECTS: Project[] = [
     ],
     challenges:
       "Le défi principal a été de gérer correctement les effets liés au scroll et au rendu dynamique des lignes de terminal, tout en assurant une UX cohérente et fluide lors de l'exécution des commandes.",
-    screenshots: ["/assets/images/documentation_terminal.png"],
+    screenshots: [terminalDocs],
     liveUrl: "https://terminal-six-blush.vercel.app/",
     githubUrl: "https://github.com/odounlami/terminal",
   },
@@ -136,8 +145,8 @@ export const PROJECTS: Project[] = [
     challenges:
       "Optimiser les combinaisons générées par l'IA pour qu'elles respectent le budget et la cote tout en restant réalistes, et maintenir la performance avec des requêtes fréquentes à l'API.",
     screenshots: [
-      "/assets/images/football2.png",
-      "/assets/images/football3.png",
+      footballForm,
+      footballResult,
     ],
     liveUrl: "https://football-generateur.vercel.app/",
     githubUrl: "https://github.com/odounlami/FootballGenerateur",
@@ -162,7 +171,7 @@ export const PROJECTS: Project[] = [
     ],
     challenges:
       "Organiser une présentation visuelle des projets de manière élégante tout en maintenant un temps de chargement optimal et une compatibilité mobile complète.",   
-    screenshots: ["/assets/images/Studio.png", "/assets/images/Studio2.png"],
+    screenshots: [studioHome, studioDetails],
     liveUrl: "https://archroot.netlify.app/",
     githubUrl: "https://github.com/odounlami/architecture-studio",
   },
