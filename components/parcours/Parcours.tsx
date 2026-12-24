@@ -103,7 +103,7 @@ export default function Parcours() {
 
           {/* Ligne verticale mobile — gauche fixe */}
           <div
-            className="absolute md:hidden top-0 bottom-0 left-4 w-px"
+            className="absolute lg:hidden top-0 bottom-0 left-4 w-px"
             style={{
               background:
                 "linear-gradient(to bottom, transparent, var(--color-accent) 10%, #818cf8 90%, transparent)",
@@ -113,7 +113,7 @@ export default function Parcours() {
 
           {/* Ligne verticale desktop — centre */}
           <div
-            className="absolute hidden md:block top-0 bottom-0 left-1/2 w-px -translate-x-1/2"
+            className="absolute hidden lg:block top-0 bottom-0 left-1/2 w-px -translate-x-1/2"
             style={{
               background:
                 "linear-gradient(to bottom, transparent, var(--color-accent) 15%, #818cf8 85%, transparent)",
@@ -130,7 +130,7 @@ export default function Parcours() {
                   className="relative" data-testid="timeline-item" data-reveal
                 >
                   {/* ── MOBILE : colonne simple avec ligne à gauche ── */}
-                  <div className="flex md:hidden items-start gap-4 pl-10">
+                  <div className="flex lg:hidden items-start gap-4 pl-8 sm:pl-10">
                     {/* Point */}
                     <div
                       className="absolute left-[0.65rem] top-4 w-3.5 h-3.5 rounded-full border-2 z-10 flex-shrink-0"
@@ -144,7 +144,7 @@ export default function Parcours() {
                   </div>
 
                   {/* ── DESKTOP : alternance gauche/droite ── */}
-                  <div className="hidden md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-8 lg:gap-10">
+                  <div className="hidden lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-8 lg:gap-10">
                     {isLeft ? <CardDesktop item={item} align="right" /> : <div />}
                     <Dot item={item} />
                     {!isLeft ? <CardDesktop item={item} align="left" /> : <div />}
@@ -164,7 +164,7 @@ export default function Parcours() {
 function CardMobile({ item }: { item: (typeof parcours)[number] }) {
   return (
     <div
-      className="w-full rounded-xl p-5 border transition-all duration-300"
+      className="w-full min-w-0 rounded-xl p-4 sm:p-5 border transition-all duration-300"
       style={{
         background: "rgba(30,41,59,0.55)",
         backdropFilter: "blur(10px)",
