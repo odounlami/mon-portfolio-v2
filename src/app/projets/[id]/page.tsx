@@ -144,20 +144,23 @@ export default async function ProjectDetailPage({params}:Props) {
 
           {project.screenshots && project.screenshots.length > 0 && (
             <ProjectSection title="Captures d'écran">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 w-full">
-                {project.screenshots.map((src, idx) => (
-                  <div
-                    key={idx}
-                    className="relative w-full aspect-[4/3] sm:aspect-video rounded-xl overflow-hidden border border-slate-700/50 bg-slate-900"
+              <div className="grid grid-cols-1 lg:grid-cols-2 items-start gap-4 sm:gap-6 w-full" data-testid="project-gallery">
+                {project.screenshots.map((image, idx) => (
+                  <a
+                    key={image.src}
+                    href={image.src}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Ouvrir la capture ${idx + 1} de ${project.title} en taille réelle`}
+                    className="block min-w-0 w-full overflow-hidden rounded-xl border border-slate-700/50 focus-visible:ring-2 focus-visible:ring-purple-400"
                   >
                     <Image
-                      src={src}
-                      alt={`Screenshot ${idx + 1}`}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-contain"
+                      src={image}
+                      alt={`Capture ${idx + 1} de ${project.title}`}
+                      sizes="(max-width: 1023px) 100vw, (max-width: 1800px) 50vw, 860px"
+                      className="block w-full h-auto object-contain"
                     />
-                  </div>
+                  </a>
                 ))}
               </div>
             </ProjectSection>

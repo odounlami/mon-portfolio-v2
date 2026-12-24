@@ -242,8 +242,20 @@ for (const width of [375,1920]) {
     await expect.poll(()=>cover.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     expect(await cover.evaluate(el=>getComputedStyle(el).objectFit)).toBe("cover");
     expect(await cover.evaluate(el=>Math.abs(el.getBoundingClientRect().width-el.parentElement!.getBoundingClientRect().width))).toBeLessThan(1);
-    const gallery=page.locator('img[alt^="Screenshot"]');
-    expect(await gallery.first().evaluate(el=>getComputedStyle(el).objectFit)).toBe("contain");
+    const gallery=page.getByTestId("project-gallery").locator("img");
+    await expect(gallery).toHaveCount(2);
+    for (const image of await gallery.all()) {
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(()=>image.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+      const sizes=await image.evaluate(el=>{
+        const img=el as HTMLImageElement, r=img.getBoundingClientRect(), p=img.parentElement!.getBoundingClientRect();
+        return {scaleError:Math.abs(r.width/r.height-img.naturalWidth/img.naturalHeight),widthGap:Math.abs(r.width-p.width+2),heightGap:Math.abs(r.height-p.height+2),fit:getComputedStyle(img).objectFit};
+      });
+      expect(sizes.scaleError).toBeLessThan(.015);
+      expect(sizes.widthGap).toBeLessThan(2);
+      expect(sizes.heightGap).toBeLessThan(2);
+      expect(sizes.fit).toBe("contain");
+    }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
@@ -263,3 +275,21 @@ test("large constellation falls within the hero on downward scroll and resets on
   await expect.poll(opacity,{timeout:7000}).toBeGreaterThan(.85);
   expect(await travel()).toBeLessThan(1);
 });
+
+for (const id of [1,2,3]) {
+  test(`project ${id} gallery has no unused frame space`, async ({page}) => {
+    await page.setViewportSize({width:1366,height:900});
+    await page.goto(`/projets/${id}`);
+    const images=page.getByTestId("project-gallery").locator("img");
+    expect(await images.count()).toBeGreaterThan(0);
+    for(const image of await images.all()){
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(()=>image.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+      expect(await image.evaluate(el=>{
+        const img=el as HTMLImageElement, r=img.getBoundingClientRect(), p=img.parentElement!.getBoundingClientRect();
+        return Math.abs(r.width/r.height-img.naturalWidth/img.naturalHeight)<.015 &&
+          Math.abs(r.width-p.width+2)<2 && Math.abs(r.height-p.height+2)<2;
+      })).toBe(true);
+    }
+  });
+}
