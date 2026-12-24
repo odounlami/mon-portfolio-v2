@@ -1,4 +1,4 @@
-import { Cloud, Code2, Container, Database, Figma, FileCode2, Github, HardDrive, Layers, MonitorSpeaker, Paintbrush, Palette, Search, Server, Settings, Slack, Smartphone, Wifi, Zap } from "lucide-react";
+import { CheckCircle2, Cloud, Code2, Container, Database, FileCode2, Paintbrush, Palette, PenTool, Server, Settings, Smartphone, Wifi, Zap } from "lucide-react";
 
   export const skillGroups = [
     {
@@ -25,7 +25,7 @@ import { Cloud, Code2, Container, Database, Figma, FileCode2, Github, HardDrive,
           color: "red",
           shadow: "red",
         },
-       
+
         {
           name: "Tailwind",
           icon: Palette,
@@ -198,7 +198,7 @@ import { Cloud, Code2, Container, Database, Figma, FileCode2, Github, HardDrive,
     //     },
     //     {
     //       name: "GitHub Actions",
-    //       icon: Github,
+    //       icon: GitBranch,
     //       iconType: "lucide",
     //       color: "gray",
     //       shadow: "gray",
@@ -297,6 +297,10 @@ import { Cloud, Code2, Container, Database, Figma, FileCode2, Github, HardDrive,
     {
       title: "Outils & Design",
       skills: [
+        { name: "Docker", icon: Container, iconType: "lucide", color: "blue", shadow: "blue" },
+        { name: "GitLab CI", icon: Settings, iconType: "lucide", color: "orange", shadow: "orange" },
+        { name: "Cloudflare", icon: Cloud, iconType: "lucide", color: "orange", shadow: "orange" },
+        { name: "Tests automatisés", icon: CheckCircle2, iconType: "lucide", color: "green", shadow: "green" },
         {
           name: "Git",
           icon: Wifi,
@@ -306,7 +310,7 @@ import { Cloud, Code2, Container, Database, Figma, FileCode2, Github, HardDrive,
         },
         {
           name: "Figma",
-          icon: Figma,
+          icon: PenTool,
           iconType: "lucide",
           color: "purple",
           shadow: "purple",

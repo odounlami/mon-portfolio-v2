@@ -1,9 +1,9 @@
 // app/opengraph-image.tsx
 import { ImageResponse } from 'next/og'
 
-export const runtime = 'edge'
+export const runtime = 'nodejs'
 
-export const alt = 'Odounlami Oscar - Développeur Web Next.js & React'
+export const alt = 'Oscar Odounlami | Développeur full-stack & UX/UI'
 export const size = {
   width: 1200,
   height: 630,
@@ -43,7 +43,7 @@ export default async function Image() {
             fontWeight: '600',
           }}
         >
-          Développeur Web, Designer UI/UX Freelance
+          Développeur full-stack, designer UX/UI
         </div>
 
         {/* Nom principal */}
@@ -58,7 +58,7 @@ export default async function Image() {
             letterSpacing: '-0.02em',
           }}
         >
-          Odounlami Oscar
+          Oscar Odounlami
         </h1>
 
         {/* Sous-titre */}
@@ -71,7 +71,7 @@ export default async function Image() {
             textAlign: 'center',
           }}
         >
-          Next.js • React • Tailwind CSS
+          KPS Groupe · Cotonou, Bénin
         </p>
 
         {/* Localisation */}

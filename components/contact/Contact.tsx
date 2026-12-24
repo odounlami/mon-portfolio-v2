@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useState } from "react";
 import emailjs from "@emailjs/browser";
 
-gsap.registerPlugin(ScrollTrigger);
+
 
 // =========================
 // EMAILJS CONFIG
@@ -47,12 +45,6 @@ const LinkedinIcon = () => (
   </svg>
 );
 
-const TwitterIcon = () => (
-  <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-  </svg>
-);
-
 const EmailIcon = () => (
   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -89,10 +81,6 @@ const SOCIAL_LINKS: SocialLink[] = [
 // =========================
 
 export default function Contact() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
-  const socialRef = useRef<HTMLDivElement>(null);
-
   const [formData, setFormData] = useState<FormData>({
     name: "",
     email: "",
@@ -101,47 +89,6 @@ export default function Contact() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
-
-  useEffect(() => {
-    if (!formRef.current || !socialRef.current) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        formRef.current,
-        { opacity: 0, x: -50 },
-        {
-          opacity: 1,
-          x: 0,
-          duration: 0.8,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: formRef.current,
-            start: "top 85%",
-            toggleActions: "play none none none",
-          },
-        }
-      );
-
-      gsap.fromTo(
-        socialRef.current?.children || [],
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.6,
-          stagger: 0.1,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: socialRef.current,
-            start: "top 85%",
-            toggleActions: "play none none none",
-          },
-        }
-      );
-    });
-
-    return () => ctx.revert();
-  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData((prev) => ({
@@ -152,6 +99,8 @@ export default function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    if (new FormData(e.currentTarget as HTMLFormElement).get("website")) return;
     setIsSubmitting(true);
     setSubmitStatus("idle");
 
@@ -164,16 +113,15 @@ export default function Contact() {
           email: formData.email,
           message: formData.message,
         },
-        EMAILJS_PUBLIC_KEY
+        { publicKey: EMAILJS_PUBLIC_KEY }
       );
 
       setSubmitStatus("success");
       setFormData({ name: "", email: "", message: "" });
-      setTimeout(() => setSubmitStatus("idle"), 3000);
-    } catch (error) {
-      console.error("Erreur EmailJS :", error);
+
+    } catch {
       setSubmitStatus("error");
-      setTimeout(() => setSubmitStatus("idle"), 3000);
+
     } finally {
       setIsSubmitting(false);
     }
@@ -181,7 +129,6 @@ export default function Contact() {
 
   return (
     <section
-      ref={sectionRef}
       className="relative min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 py-20 px-4 md:px-8"
     >
       <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
@@ -189,8 +136,8 @@ export default function Contact() {
         <div className="absolute bottom-1/3 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl" />
       </div>
 
-      <div className="relative max-w-6xl mx-auto">
-        <header className="text-center mb-16">
+      <div className="relative max-w-[84rem] mx-auto">
+        <header data-reveal className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-white mb-4">
             Travaillons{" "}
             <span className="bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent">
@@ -203,14 +150,14 @@ export default function Contact() {
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
-          <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
+          <form data-reveal onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-slate-300 mb-2">
                 Votre nom
               </label>
               <input
                 type="text"
-                id="name"
+                id="name" autoComplete="name" maxLength={100}
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
@@ -226,7 +173,7 @@ export default function Contact() {
               </label>
               <input
                 type="email"
-                id="email"
+                id="email" autoComplete="email" maxLength={254}
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
@@ -241,7 +188,7 @@ export default function Contact() {
                 Votre message
               </label>
               <textarea
-                id="message"
+                id="message" maxLength={3000}
                 name="message"
                 value={formData.message}
                 onChange={handleChange}
@@ -252,10 +199,11 @@ export default function Contact() {
               />
             </div>
 
+            <div className="sr-only" aria-hidden="true"><label>Site web<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 disabled:from-slate-600 disabled:to-slate-700 text-white font-semibold rounded-lg transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2"
+              className="w-full px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 disabled:from-slate-600 disabled:to-slate-700 text-white font-semibold rounded-lg transition-all duration-300  disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2"
             >
               {isSubmitting ? (
                 <>
@@ -275,6 +223,7 @@ export default function Contact() {
               )}
             </button>
 
+            <div role="status" aria-live="polite">
             {submitStatus === "success" && (
               <div className="p-4 bg-green-500/10 border border-green-500/30 rounded-lg text-green-400 text-sm flex items-center gap-2">
                 <svg className="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -292,10 +241,11 @@ export default function Contact() {
                 Une erreur est survenue. Veuillez réessayer.
               </div>
             )}
+            </div>
           </form>
 
-          <div className="space-y-8">
-            <div className="bg-slate-800/30 backdrop-blur-sm border border-slate-700/50 rounded-xl p-8">
+          <div data-reveal className="space-y-8">
+            <div className="bg-slate-800/30 backdrop-blur-sm border border-slate-700/50 rounded-xl p-5 sm:p-8">
               <h3 className="text-2xl font-bold text-white mb-6">Restons connectés</h3>
               <p className="text-slate-300 leading-relaxed mb-6">
                 Je suis toujours ouvert aux nouvelles opportunités et collaborations.
@@ -310,7 +260,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <p className="text-sm text-slate-400">Email</p>
-                    <a href="mailto:oscarmoyede@gmail.com" className="text-white hover:text-purple-400 transition-colors">
+                    <a href="mailto:oscarmoyede@gmail.com" className="text-white hover:text-purple-400 transition-colors break-all">
                       oscarmoyede@gmail.com
                     </a>
                   </div>
@@ -333,7 +283,7 @@ export default function Contact() {
 
             <div>
               <h3 className="text-xl font-bold text-white mb-6">Retrouvez-moi sur</h3>
-              <div ref={socialRef} className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 min-[440px]:grid-cols-2 xl:grid-cols-3 gap-4">
                 {SOCIAL_LINKS.map((social) => (
                   <a
                     key={social.name}
@@ -342,7 +292,7 @@ export default function Contact() {
                     rel="noopener noreferrer"
                     className={`flex items-center gap-3 p-4 bg-slate-800/30 backdrop-blur-sm border border-slate-700/50 rounded-lg hover:border-slate-600 transition-all duration-300 group ${social.color}`}
                   >
-                    <div className="text-slate-400 group-hover:scale-110 transition-transform duration-300">
+                    <div className="text-slate-400  transition-transform duration-300">
                       {social.icon}
                     </div>
                     <span className="text-white font-medium">{social.name}</span>

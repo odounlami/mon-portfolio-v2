@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio Oscar Odounlami
 
-## Getting Started
+Portfolio Next.js en français. Design system d'origine conservé : accueil centré en dégradé bleu nuit, étoiles, parcours alterné, carrousel de compétences et grille homogène de projets, adaptés aux écrans de 320 px à 2 560 px. Les animations restent discrètes ; le carrousel est manuel.
 
-First, run the development server:
+## Développement
 
-```bash
+Node 24 (voir `.nvmrc`).
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run lint
+npm run typecheck
+npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Les tests vérifient le responsive, les images, la navigation mobile, les routes projet, le téléchargement du CV, le formulaire (service simulé) et la préférence de mouvement réduit. Pour utiliser Chromium déjà installé, définir `CHROMIUM_PATH` avec le chemin de l'exécutable.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Contenu
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Projets : `src/libs/projects-data.ts`
+- Parcours : `components/parcours/Parcours.tsx`
+- Compétences : `src/data/skills.ts`
+- Tokens et responsive : `src/app/globals.css`
+- CV public : `public/cv-oscar-odounlami.pdf` (mettre à jour avec le parcours)
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Le lien IPPON ouvre la bêta existante ; les fonctionnalités en cours de développement ne sont pas présentées comme livrées. Ne pas publier les identifiants privés ni les coordonnées de tiers dans le CV.

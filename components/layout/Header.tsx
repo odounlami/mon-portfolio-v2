@@ -1,12 +1,18 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") setIsMenuOpen(false); };
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [isMenuOpen]);
 
   const handleSectionNav = useCallback(
     (href: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -35,11 +41,11 @@ export default function Header() {
 
   return (
     <header className="fixed top-0 left-0 right-0 bg-black/20 backdrop-blur-md border-b border-white/10 text-[color:var(--color-secondary)] z-50">
-      <nav className="px-4 sm:px-6 lg:px-8 py-4">
+      <nav className="max-w-[96rem] mx-auto px-4 sm:px-6 lg:px-8 py-4" aria-label="Navigation principale">
         <div className="flex justify-between items-center">
-          
+
           {/* Logo */}
-          <h1 className="text-lg sm:text-xl font-bold">
+          <div className="text-lg sm:text-xl font-bold">
             <Link
               href="/#intro"
               className="hover:text-[color:var(--color-accent)] transition-colors"
@@ -50,7 +56,7 @@ export default function Header() {
             >
               Odounlami Oscar
             </Link>
-          </h1>
+          </div>
 
           {/* Menu Desktop */}
           <ul className="hidden md:flex space-x-6 lg:space-x-8">
@@ -69,9 +75,11 @@ export default function Header() {
 
           {/* Burger Button */}
           <button
-            className="md:hidden flex flex-col justify-center items-center w-6 h-6 space-y-1"
+            className="md:hidden flex flex-col justify-center items-center w-11 h-11 space-y-1"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label="Menu"
+            aria-label={isMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-nav"
           >
             <span
               className={`w-6 h-0.5 bg-[var(--color-secondary)] transition-transform ${
@@ -93,7 +101,7 @@ export default function Header() {
 
         {/* Menu Mobile */}
         {isMenuOpen && (
-          <div className="md:hidden mt-4 pb-4 border-t border-white/10">
+          <div id="mobile-nav" className="md:hidden mt-4 pb-4 border-t border-white/10">
             <ul className="flex flex-col space-y-4 mt-4">
               {links.map(({ href, label }) => (
                 <li key={href}>

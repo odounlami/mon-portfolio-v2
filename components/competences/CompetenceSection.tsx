@@ -1,75 +1,36 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useState, useCallback, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { skillGroups } from "@/data/skills";
 
 export default function CompetenceSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const carouselRef = useRef<HTMLDivElement>(null);
-  const skillsTitleRef = useRef<HTMLHeadingElement>(null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
-  const resumeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const [isTabVisible, setIsTabVisible] = useState(true);
-  const [isSectionVisible, setIsSectionVisible] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
-  const [initialSkillsCount, setInitialSkillsCount] = useState(7);
-
-  const AUTO_PLAY_INTERVAL = 6000;
-
-  // Responsive skills count
-  useEffect(() => {
-    const update = () => setInitialSkillsCount(window.innerWidth < 640 ? 5 : 7);
-    update();
-    window.addEventListener("resize", update, { passive: true });
-    return () => window.removeEventListener("resize", update);
-  }, []);
-
-  // Préférences utilisateur
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReducedMotion(mediaQuery.matches);
-    const handleChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
-  }, []);
-
-  // Visibilité onglet
-  useEffect(() => {
-    const handleVisibilityChange = () => setIsTabVisible(!document.hidden);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
-  }, []);
-
-  // Détection section visible
-  useEffect(() => {
-    if (!sectionRef.current) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setIsSectionVisible(true);
-        });
-      },
-      { threshold: 0.2 }
-    );
-    observer.observe(sectionRef.current);
-    return () => observer.disconnect();
-  }, []);
-
-  // Expansion
-  const toggleCategoryExpansion = useCallback((categoryTitle: string) => {
-    setExpandedCategories((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(categoryTitle)) newSet.delete(categoryTitle);
-      else newSet.add(categoryTitle);
-      return newSet;
+  const initialSkillsCount = 7;
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const lastIndex = useRef(currentIndex);
+  // Reserve the longest collapsed category; arrows stay anchored to the first row.
+  const maxSlots = Math.max(...skillGroups.map(group => Math.min(group.skills.length, initialSkillsCount) + Number(group.skills.length > initialSkillsCount)));
+  useLayoutEffect(() => {
+    if (lastIndex.current === currentIndex) return;
+    lastIndex.current = currentIndex;
+    const panel = carouselRef.current?.querySelector<HTMLElement>('[data-skill-slide][aria-hidden="false"]');
+    if (!panel || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(panel,{opacity:.86},{opacity:1,duration:.22,ease:"power2.out",clearProps:"opacity"});
+    },panel);
+    return () => ctx.revert();
+  },[currentIndex]);
+  const toggleCategoryExpansion = (categoryTitle: string) => {
+    setExpandedCategories(prev => {
+      const next = new Set(prev);
+      if (next.has(categoryTitle)) next.delete(categoryTitle);
+      else next.add(categoryTitle);
+      return next;
     });
-  }, []);
+  };
 
   // Couleurs
   const getColorClasses = useCallback((color: string) => {
@@ -90,125 +51,22 @@ export default function CompetenceSection() {
     return colors[color] || colors.blue;
   }, []);
 
-  // Auto-play
-  const startAutoPlay = useCallback(() => {
-    if (prefersReducedMotion || isPaused || !isTabVisible || !isSectionVisible) return;
-    if (intervalRef.current) clearInterval(intervalRef.current);
-    intervalRef.current = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % skillGroups.length);
-      setExpandedCategories(new Set());
-    }, AUTO_PLAY_INTERVAL);
-  }, [prefersReducedMotion, isPaused, isTabVisible, isSectionVisible]);
-
-  const stopAutoPlay = useCallback(() => {
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-  }, []);
-
-  const resetAutoPlay = useCallback(() => {
-    stopAutoPlay();
-    startAutoPlay();
-  }, [stopAutoPlay, startAutoPlay]);
-
-  // Navigation
-  const nextSlide = useCallback(() => {
-    setCurrentIndex((prev) => (prev + 1) % skillGroups.length);
-    setExpandedCategories(new Set());
-    resetAutoPlay();
-  }, [resetAutoPlay]);
-
-  const prevSlide = useCallback(() => {
-    setCurrentIndex((prev) => (prev - 1 + skillGroups.length) % skillGroups.length);
-    setExpandedCategories(new Set());
-    resetAutoPlay();
-  }, [resetAutoPlay]);
-
   const goToSlide = useCallback((index: number) => {
-    setCurrentIndex(index);
+    setCurrentIndex((index + skillGroups.length) % skillGroups.length);
     setExpandedCategories(new Set());
-    resetAutoPlay();
-  }, [resetAutoPlay]);
-
-  // Interactions souris
-  const handleMouseEnter = useCallback(() => {
-    setIsPaused(true);
-    stopAutoPlay();
-    if (resumeTimeoutRef.current) clearTimeout(resumeTimeoutRef.current);
-  }, [stopAutoPlay]);
-
-  const handleMouseLeave = useCallback(() => {
-    if (resumeTimeoutRef.current) clearTimeout(resumeTimeoutRef.current);
-    resumeTimeoutRef.current = setTimeout(() => setIsPaused(false), 2000);
   }, []);
-
-  // Effet auto-play
-  useEffect(() => {
-    if (!prefersReducedMotion && !isPaused && isTabVisible && isSectionVisible) startAutoPlay();
-    else stopAutoPlay();
-    return () => {
-      stopAutoPlay();
-      if (resumeTimeoutRef.current) clearTimeout(resumeTimeoutRef.current);
-    };
-  }, [prefersReducedMotion, isPaused, isTabVisible, isSectionVisible, startAutoPlay, stopAutoPlay]);
-
-  // Animations cartes
-  useEffect(() => {
-    if (!carouselRef.current || prefersReducedMotion || !isSectionVisible) return;
-    const currentCards = carouselRef.current.querySelectorAll(`.slide-${currentIndex} .skill-card`);
-    gsap.fromTo(currentCards, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.08, ease: "power2.out" });
-  }, [currentIndex, prefersReducedMotion, isSectionVisible]);
-
-  // Carousel
-  useEffect(() => {
-    if (!carouselRef.current) return;
-    const transform = `translateX(-${currentIndex * 100}%)`;
-    const transition = prefersReducedMotion ? "none" : "transform 0.7s cubic-bezier(0.4, 0, 0.2, 1)";
-    carouselRef.current.style.transform = transform;
-    carouselRef.current.style.transition = transition;
-  }, [currentIndex, prefersReducedMotion]);
-
-  // Titre
-  useEffect(() => {
-    if (!skillsTitleRef.current) return;
-    const observer = new IntersectionObserver(
-      (entries, obs) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            if (prefersReducedMotion) gsap.set(skillsTitleRef.current, { opacity: 1, y: 0 });
-            else gsap.fromTo(skillsTitleRef.current, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" });
-            obs.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.3 }
-    );
-    observer.observe(skillsTitleRef.current);
-    return () => observer.disconnect();
-  }, [prefersReducedMotion]);
-
-  // Navigation clavier
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft") prevSlide();
-      else if (e.key === "ArrowRight") nextSlide();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [nextSlide, prevSlide]);
+  const nextSlide = () => goToSlide(currentIndex + 1);
+  const prevSlide = () => goToSlide(currentIndex - 1);
 
   return (
     <section
-      ref={sectionRef}
-      className="w-full min-h-screen flex flex-col justify-center items-center bg-[#0F172A] text-white py-20 px-4"
+      className="w-full min-h-screen flex flex-col justify-start items-center bg-[#0F172A] text-white py-20 lg:pt-28 px-4"
       aria-labelledby="skills-title"
     >
       {/* Titre */}
-      <div className="w-full max-w-5xl mb-16">
+      <div className="w-full max-w-[76rem] mb-10 sm:mb-16">
         <h2
           id="skills-title"
-          ref={skillsTitleRef}
           className="text-4xl md:text-5xl lg:text-6xl font-bold text-center"
         >
           Mes{" "}
@@ -219,11 +77,11 @@ export default function CompetenceSection() {
       </div>
 
       {/* Container */}
-      <div className="relative w-full max-w-5xl">
+      <div className="relative w-full max-w-[76rem] px-0 sm:px-14 lg:px-16" data-testid="skills-carousel">
         {/* Flèches */}
         <button
           onClick={prevSlide}
-          className="absolute -left-4 md:-left-16 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-300 hover:scale-110 z-20 focus:outline-none focus:ring-4 focus:ring-blue-500/50"
+          className="absolute left-0 top-1 sm:top-[8rem] sm:-translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm transition-colors duration-200 z-20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
           aria-label="Compétences précédentes"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -233,7 +91,7 @@ export default function CompetenceSection() {
 
         <button
           onClick={nextSlide}
-          className="absolute -right-4 md:-right-16 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-300 hover:scale-110 z-20 focus:outline-none focus:ring-4 focus:ring-blue-500/50"
+          className="absolute right-0 top-1 sm:top-[8rem] sm:-translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm transition-colors duration-200 z-20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
           aria-label="Compétences suivantes"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -244,13 +102,18 @@ export default function CompetenceSection() {
         {/* Carousel */}
         <div
           className="overflow-hidden"
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
           role="region"
           aria-label="Carrousel de compétences"
           aria-live="polite"
         >
-          <div ref={carouselRef} className="flex">
+          <div ref={carouselRef} className="grid">
+            {/* Invisible sizing grid keeps navigation fixed across collapsed categories. */}
+            <div aria-hidden="true" className="invisible pointer-events-none col-start-1 row-start-1 px-1 sm:px-4">
+              <div className="skills-category-title mb-8 text-center text-xl sm:text-3xl font-bold">Langages</div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
+                {Array.from({length:maxSlots},(_,index)=><div key={index} className="min-h-[120px] sm:min-h-[140px]"/>)}
+              </div>
+            </div>
             {skillGroups.map((group, groupIndex) => {
               const isExpanded = expandedCategories.has(group.title);
               const visibleSkills = isExpanded
@@ -261,15 +124,17 @@ export default function CompetenceSection() {
               return (
                 <div
                   key={group.title}
-                  className={`w-full flex-shrink-0 px-4 slide-${groupIndex}`}
+                  className={`w-full min-w-0 col-start-1 row-start-1 px-1 sm:px-4 slide-${groupIndex} ${groupIndex !== currentIndex ? "invisible pointer-events-none" : ""}`}
+                  data-skill-slide
                   aria-hidden={groupIndex !== currentIndex}
+                  inert={groupIndex !== currentIndex}
                 >
-                  <h3 className="text-2xl sm:text-3xl font-bold mb-8 text-center text-blue-400">
+                  <h3 className="skills-category-title text-xl sm:text-3xl font-bold mb-8 text-center text-blue-400 px-10 sm:px-0">
                     {group.title}
                   </h3>
 
                   <div
-                    className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6"
+                    className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6"
                     role="list"
                     aria-label={`Compétences ${group.title}`}
                   >
@@ -278,7 +143,7 @@ export default function CompetenceSection() {
                       return (
                         <div
                           key={skill.name}
-                          className="skill-card group relative bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm border border-slate-700/50 rounded-xl p-4 min-h-[140px] flex flex-col items-center justify-center text-center hover:border-blue-500/50 hover:shadow-lg hover:shadow-blue-500/10 transition-all duration-300"
+                          className="skill-card group relative bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm border border-slate-700/50 rounded-xl p-3 sm:p-4 min-h-[120px] sm:min-h-[140px] flex flex-col items-center justify-center text-center hover:border-blue-500/50 hover:shadow-lg hover:shadow-blue-500/10 transition-all duration-300"
                           role="listitem"
                         >
                           <div
@@ -292,7 +157,7 @@ export default function CompetenceSection() {
                               return <IconComponent className="w-5 h-5" />;
                             })()}
                           </div>
-                          <p className="text-sm font-medium text-slate-300 group-hover:text-blue-300 transition-colors">
+                          <p className="text-sm xl:text-base font-medium text-slate-300 group-hover:text-blue-300 transition-colors">
                             {skill.name}
                           </p>
                         </div>
@@ -302,7 +167,7 @@ export default function CompetenceSection() {
                     {hasMore && (
                       <button
                         onClick={() => toggleCategoryExpansion(group.title)}
-                        className="skill-card group relative bg-gradient-to-br from-slate-800/30 to-slate-900/30 backdrop-blur-sm border-2 border-dashed border-slate-600/50 rounded-xl p-4 min-h-[140px] flex flex-col items-center justify-center text-center hover:border-blue-500/50 hover:bg-slate-800/50 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-blue-500/50"
+                        className="skill-card group relative bg-gradient-to-br from-slate-800/30 to-slate-900/30 backdrop-blur-sm border-2 border-dashed border-slate-600/50 rounded-xl p-3 sm:p-4 min-h-[120px] sm:min-h-[140px] flex flex-col items-center justify-center text-center hover:border-blue-500/50 hover:bg-slate-800/50 transition-all duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
                         aria-expanded={isExpanded}
                         aria-label={
                           isExpanded
@@ -332,20 +197,18 @@ export default function CompetenceSection() {
       </div>
 
       {/* Indicateurs */}
-      <div className="mt-12 flex flex-col items-center gap-4">
+      <div className="mt-12 flex flex-col items-center gap-4" data-testid="skills-indicators">
         <div className="flex items-center gap-2">
           {skillGroups.map((_, index) => (
             <button
               key={index}
               onClick={() => goToSlide(index)}
-              className={`transition-all duration-300 rounded-full focus:outline-none focus:ring-4 focus:ring-blue-500/50 ${
-                index === currentIndex
-                  ? "w-8 h-2 bg-gradient-to-r from-blue-500 to-purple-500"
-                  : "w-2 h-2 bg-white/30 hover:bg-white/50"
-              }`}
+              className="w-6 h-8 flex items-center justify-center rounded-full group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/70"
               aria-label={`Aller à ${skillGroups[index].title}`}
               aria-current={index === currentIndex ? "true" : "false"}
-            />
+            >
+              <span aria-hidden="true" className={`h-2 rounded-full transition-colors duration-200 ${index === currentIndex ? "w-6 bg-gradient-to-r from-blue-500 to-purple-500" : "w-2 bg-white/30 group-hover:bg-white/50"}`}/>
+            </button>
           ))}
         </div>
         <p className="text-sm text-white/40">
@@ -365,3 +228,4 @@ export default function CompetenceSection() {
     </section>
   );
 }
+

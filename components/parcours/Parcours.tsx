@@ -1,8 +1,5 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-
 const parcours = [
   {
     type: "formation" as const,
@@ -44,7 +41,7 @@ const parcours = [
     type: "experience" as const,
     titre: "Designer UI-UX freelance",
     lieu: "Mission confidentielle · Royaume-Uni",
-    periode: "depuis 2026",
+    periode: "depuis janvier 2026",
     points: [
       "Recherche et cadrage produit pour une plateforme innovante",
       "Propositions de solutions UX à partir de problématiques utilisateurs",
@@ -52,91 +49,37 @@ const parcours = [
     ],
     actuel: true,
   },
+  {
+    type: "experience" as const,
+    titre: "Développeur Full-Stack",
+    lieu: "DeafSync · Bénin",
+    periode: "octobre 2026",
+    points: ["Développement d’applications web côté front-end et back-end", "Intégration de fonctionnalités avec l’équipe technique"],
+    actuel: false,
+  },
+  {
+    type: "experience" as const,
+    titre: "Développeur logiciel",
+    lieu: "KPS Groupe · Bénin",
+    periode: "depuis décembre 2026",
+    points: ["Développement et maintenance d’un ERP de gestion et de comptabilité", "Fiabilisation des imports, contrôles de cohérence et tests automatisés", "Collaboration sur les intégrations et la qualité logicielle"],
+    actuel: true,
+  },
 ];
 
+// Current roles first, then past experiences and training in reverse chronology.
+const orderedParcours = [...parcours].reverse().sort((a,b) => Number(b.actuel)-Number(a.actuel));
+
 export default function Parcours() {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const headRef = useRef<HTMLDivElement | null>(null);
-  const itemsRef = useRef<(HTMLDivElement | null)[]>([]);
-  const lineRef = useRef<HTMLDivElement | null>(null);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReducedMotion(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
-
-  useEffect(() => {
-    const items = itemsRef.current.filter(Boolean);
-    if (!headRef.current || items.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            if (prefersReducedMotion) {
-              gsap.set([headRef.current, lineRef.current, ...items], {
-                opacity: 1,
-                y: 0,
-                scaleY: 1,
-              });
-            } else {
-              const tl = gsap.timeline();
-              tl.fromTo(
-                headRef.current!,
-                { opacity: 0, y: 32 },
-                { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }
-              )
-                .fromTo(
-                  lineRef.current!,
-                  { scaleY: 0, opacity: 0 },
-                  {
-                    scaleY: 1,
-                    opacity: 1,
-                    duration: 0.6,
-                    ease: "power2.inOut",
-                    transformOrigin: "top",
-                  },
-                  "-=0.2"
-                )
-                .fromTo(
-                  items,
-                  { opacity: 0, y: 30 },
-                  {
-                    opacity: 1,
-                    y: 0,
-                    duration: 0.65,
-                    stagger: 0.16,
-                    ease: "power2.out",
-                  },
-                  "-=0.3"
-                );
-            }
-            observer.disconnect();
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-
-    if (sectionRef.current) observer.observe(sectionRef.current);
-    return () => observer.disconnect();
-  }, [prefersReducedMotion]);
-
   return (
     <section
-      ref={sectionRef}
-      id="parcours"
       className="w-full py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-8 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900"
       aria-labelledby="parcours-heading"
     >
-      <div className="max-w-5xl mx-auto">
+      <div className="max-w-[78rem] mx-auto">
 
         {/* Header — même style que Projets */}
-        <div ref={headRef} className="text-center mb-10 sm:mb-14 md:mb-16 px-1">
+        <div data-reveal className="text-center mb-10 sm:mb-14 md:mb-16 px-1">
           <h2
             id="parcours-heading"
             className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white mb-3 sm:mb-4"
@@ -144,7 +87,7 @@ export default function Parcours() {
             Mon{" "}
             <span
               className="bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent"
-             
+
             >
               Parcours
             </span>
@@ -170,7 +113,6 @@ export default function Parcours() {
 
           {/* Ligne verticale desktop — centre */}
           <div
-            ref={lineRef}
             className="absolute hidden md:block top-0 bottom-0 left-1/2 w-px -translate-x-1/2"
             style={{
               background:
@@ -180,13 +122,12 @@ export default function Parcours() {
           />
 
           <div className="space-y-6 sm:space-y-8 md:space-y-16">
-            {parcours.map((item, i) => {
+            {orderedParcours.map((item, i) => {
               const isLeft = i % 2 === 0;
               return (
                 <div
                   key={i}
-                  ref={(el) => { itemsRef.current[i] = el; }}
-                  className="relative"
+                  className="relative" data-testid="timeline-item" data-reveal
                 >
                   {/* ── MOBILE : colonne simple avec ligne à gauche ── */}
                   <div className="flex md:hidden items-start gap-4 pl-10">
@@ -203,7 +144,7 @@ export default function Parcours() {
                   </div>
 
                   {/* ── DESKTOP : alternance gauche/droite ── */}
-                  <div className="hidden md:grid md:grid-cols-[1fr_auto_1fr] items-center gap-8">
+                  <div className="hidden md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-8 lg:gap-10">
                     {isLeft ? <CardDesktop item={item} align="right" /> : <div />}
                     <Dot item={item} />
                     {!isLeft ? <CardDesktop item={item} align="left" /> : <div />}
@@ -272,7 +213,7 @@ function CardMobile({ item }: { item: (typeof parcours)[number] }) {
         {item.points.map((point, j) => (
           <li
             key={j}
-            className="flex items-start gap-2.5 text-sm leading-relaxed"
+            className="flex items-start gap-2.5 text-sm lg:text-base leading-relaxed"
             style={{ color: "#94a3b8" }}
           >
             <span
@@ -302,7 +243,7 @@ function CardDesktop({ item, align }: CardDesktopProps) {
   return (
     <div className={`w-full ${align === "right" ? "text-right" : "text-left"}`}>
       <div
-        className="inline-block w-full rounded-xl p-6 border transition-all duration-300 hover:-translate-y-1 cursor-default"
+        className="inline-block w-full rounded-xl p-6 border transition-all duration-300 cursor-default"
         style={{
           background: "rgba(30,41,59,0.45)",
           backdropFilter: "blur(10px)",
@@ -350,7 +291,7 @@ function CardDesktop({ item, align }: CardDesktopProps) {
         </div>
 
         {/* Titre */}
-        <h3 className="text-lg font-bold text-white mb-1 leading-snug">{item.titre}</h3>
+        <h3 className="text-lg lg:text-xl font-bold text-white mb-1 leading-snug">{item.titre}</h3>
 
         {/* Lieu · Période */}
         <p className="text-sm mb-4" style={{ color: "var(--color-accent)", opacity: 0.75 }}>
@@ -362,7 +303,7 @@ function CardDesktop({ item, align }: CardDesktopProps) {
           {item.points.map((point, j) => (
             <li
               key={j}
-              className={`flex items-start gap-2.5 text-sm leading-relaxed ${
+              className={`flex items-start gap-2.5 text-sm lg:text-base leading-relaxed ${
                 align === "right" ? "flex-row-reverse" : "flex-row"
               }`}
               style={{ color: "#94a3b8" }}
@@ -401,3 +342,4 @@ function Dot({ item }: { item: (typeof parcours)[number] }) {
     </div>
   );
 }
+
