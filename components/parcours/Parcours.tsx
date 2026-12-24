@@ -67,8 +67,8 @@ const parcours = [
   },
 ];
 
-// Current roles first, then past experiences and training in reverse chronology.
-const orderedParcours = [...parcours].reverse().sort((a,b) => Number(b.actuel)-Number(a.actuel));
+// Reverse chronological order by start date; active roles retain their badge.
+const orderedParcours = [...parcours].reverse();
 
 export default function Parcours() {
   return (
