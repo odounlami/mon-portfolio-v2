@@ -28,14 +28,14 @@ function ProjectCard({ project }: { project: Project }) {
           alt={project.title}
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-105"
-          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
         />
 
         {/* Overlay sombre fixe */}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 to-transparent pointer-events-none" />
 
         {/* Overlay liens — desktop / focus (hover) */}
-        <div className="project-hover-actions absolute inset-0 hidden md:flex items-center justify-center gap-4 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300">
+        <div className="project-hover-actions absolute inset-0 hidden lg:flex items-center justify-center gap-4 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300">
           {project.liveUrl && (
             <a
               href={project.liveUrl}
@@ -62,7 +62,7 @@ function ProjectCard({ project }: { project: Project }) {
       </div>
 
       {/* Liens tactiles — mobile (toujours visibles, pas de hover) */}
-      <div className="md:hidden flex flex-wrap gap-2 p-4 bg-slate-900/90 border-t border-slate-700/60">
+      <div className="lg:hidden flex flex-wrap gap-2 p-3 sm:p-4 bg-slate-900/90 border-t border-slate-700/60">
         {project.liveUrl && (
           <a
             href={project.liveUrl}
@@ -95,7 +95,7 @@ function ProjectCard({ project }: { project: Project }) {
       </div>
 
       {/* Content */}
-      <div className="p-5 sm:p-6 space-y-4">
+      <div className="p-4 sm:p-6 space-y-4">
         <h3 tabIndex={-1} className="text-xl font-bold text-white group-hover:text-purple-400 transition-colors duration-300">
           {project.title}
         </h3>
@@ -128,7 +128,7 @@ function ProjectCard({ project }: { project: Project }) {
           {/* Détails — desktop / tablette */}
           <Link
             href={`/projets/${project.id}`}
-            className="hidden md:inline-flex flex-shrink-0 min-h-[44px] items-center justify-center px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-offset-2 focus:ring-offset-slate-800 whitespace-nowrap"
+            className="hidden lg:inline-flex flex-shrink-0 min-h-[44px] items-center justify-center px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-offset-2 focus:ring-offset-slate-800 whitespace-nowrap"
             aria-label={`Voir les détails de ${project.title}`}
           >
             Détails
@@ -182,7 +182,7 @@ export default function MesProjets() {
         </header>
 
         {/* Projects Grid */}
-        <div ref={gridRef} id="project-grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 md:gap-8">
+        <div ref={gridRef} id="project-grid" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 md:gap-8">
           {visibleProjects.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}
